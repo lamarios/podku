@@ -44,6 +44,9 @@ The backend is the source of truth for the API contract: the Dart client is gene
 - **`podku_client/` is the exception: it is generated but committed.** Never hand-edit it; regenerate it with `make generate-client` and commit the result alongside the API change that caused it.
 - **Prefer path dependencies over published packages** for `podku_shared` and `podku_client` (see pubspec files). Don't publish these internally.
 - When changing the API, regenerate the Dart client so app/podkunnect stay in sync.
+- **When you change the app's UI, retake the screenshots** (landing page, docs, fastlane) using the
+  `update-screenshots` skill (`.claude/skills/update-screenshots/`). It needs the `Pixel_9_Pro_XL` and
+  `Pixel_Tablet` emulators running. If they aren't, ask the user to start them rather than skipping the step.
 
 ## Repository Layout
 
@@ -145,6 +148,8 @@ Read `src/main/resources/application.yml`. Key env vars:
 - **Dart**: run `dart analyze` (and `flutter analyze`) before finishing; respect `analysis_options.yaml` in each Dart package.
 - Keep generated files out of git/version control (except `podku_client/`, see above); regenerate instead of hand-editing them.
 - Match surrounding code style (indentation, naming, KDoc/Javadoc, file layout) rather than imposing a new one.
+- Screenshots in `docs/assets/`, `mkdocs/docs/images/`, `docs/documentation/images/` and the fastlane metadata
+  are kept in sync with the UI; see the `update-screenshots` skill for the shot list and where each file goes.
 
 ## Common Tasks
 

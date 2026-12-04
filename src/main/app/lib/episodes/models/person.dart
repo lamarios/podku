@@ -5,3 +5,7 @@ import 'package:podku/utils.dart';
 extension PersonArt on EpisodePerson {
   String get imageUrl => '${getIt.get<ServerCubit>().state.serverUrl}/media/image/$imageEncrypted';
 }
+
+extension PodcastPersonArt on PodcastPerson {
+  String get imageUrl => '${getIt.get<ServerCubit>().state.serverUrl}/media/image/$imageEncrypted';
+}

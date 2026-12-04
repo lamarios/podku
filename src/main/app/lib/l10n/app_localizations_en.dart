@@ -242,4 +242,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiTranscriptLanguage => 'AI';
+
+  @override
+  String get playLatest => 'Play latest';
+
+  @override
+  String get website => 'Website';
+
+  @override
+  String get showMore => 'Show more';
+
+  @override
+  String get showLess => 'Show less';
+
+  @override
+  String get newestFirst => 'Newest first';
+
+  @override
+  String get oldestFirst => 'Oldest first';
+
+  @override
+  String get unplayed => 'Unplayed';
+
+  @override
+  String get noUnplayedEpisodes => 'You\'re all caught up, no unplayed episodes';
+
+  @override
+  String get searchEpisodes => 'Search episodes';
+
+  @override
+  String get closeSearch => 'Close search';
+
+  @override
+  String get noMatchingEpisodes => 'No episodes match your search';
+
+  @override
+  String unsubscribeConfirmation(String name) {
+    return 'Unsubscribe from $name?';
+  }
 }

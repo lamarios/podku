@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PodcastState {
 
- Podcast? get podcast; bool get loading; bool get subscribing; dynamic get error; StackTrace? get stackTrace;
+ Podcast? get podcast; bool get loading; bool get subscribing; bool get newestFirst; bool get unplayedOnly; bool get searching; String get searchQuery; dynamic get error; StackTrace? get stackTrace;
 /// Create a copy of PodcastState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $PodcastStateCopyWith<PodcastState> get copyWith => _$PodcastStateCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as PodcastState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PodcastState&&(identical(other.podcast, _this.podcast) || other.podcast == _this.podcast)&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&(identical(other.subscribing, _this.subscribing) || other.subscribing == _this.subscribing)&&const DeepCollectionEquality().equals(other.error, _this.error)&&(identical(other.stackTrace, _this.stackTrace) || other.stackTrace == _this.stackTrace));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PodcastState&&(identical(other.podcast, _this.podcast) || other.podcast == _this.podcast)&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&(identical(other.subscribing, _this.subscribing) || other.subscribing == _this.subscribing)&&(identical(other.newestFirst, _this.newestFirst) || other.newestFirst == _this.newestFirst)&&(identical(other.unplayedOnly, _this.unplayedOnly) || other.unplayedOnly == _this.unplayedOnly)&&(identical(other.searching, _this.searching) || other.searching == _this.searching)&&(identical(other.searchQuery, _this.searchQuery) || other.searchQuery == _this.searchQuery)&&const DeepCollectionEquality().equals(other.error, _this.error)&&(identical(other.stackTrace, _this.stackTrace) || other.stackTrace == _this.stackTrace));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PodcastState;
-  return Object.hash(runtimeType,_this.podcast,_this.loading,_this.subscribing,const DeepCollectionEquality().hash(_this.error),_this.stackTrace);
+  return Object.hash(runtimeType,_this.podcast,_this.loading,_this.subscribing,_this.newestFirst,_this.unplayedOnly,_this.searching,_this.searchQuery,const DeepCollectionEquality().hash(_this.error),_this.stackTrace);
 }
 
 @override
 String toString() {
   final _this = this as PodcastState;
-  return 'PodcastState(podcast: ${_this.podcast}, loading: ${_this.loading}, subscribing: ${_this.subscribing}, error: ${_this.error}, stackTrace: ${_this.stackTrace})';
+  return 'PodcastState(podcast: ${_this.podcast}, loading: ${_this.loading}, subscribing: ${_this.subscribing}, newestFirst: ${_this.newestFirst}, unplayedOnly: ${_this.unplayedOnly}, searching: ${_this.searching}, searchQuery: ${_this.searchQuery}, error: ${_this.error}, stackTrace: ${_this.stackTrace})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $PodcastStateCopyWith<$Res>  {
   factory $PodcastStateCopyWith(PodcastState value, $Res Function(PodcastState) _then) = _$PodcastStateCopyWithImpl;
 @useResult
 $Res call({
- Podcast? podcast, bool loading, bool subscribing, dynamic error, StackTrace? stackTrace
+ Podcast? podcast, bool loading, bool subscribing, bool newestFirst, bool unplayedOnly, bool searching, String searchQuery, dynamic error, StackTrace? stackTrace
 });
 
 
@@ -68,12 +68,16 @@ class _$PodcastStateCopyWithImpl<$Res>
 
 /// Create a copy of PodcastState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? podcast = freezed,Object? loading = null,Object? subscribing = null,Object? error = freezed,Object? stackTrace = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? podcast = freezed,Object? loading = null,Object? subscribing = null,Object? newestFirst = null,Object? unplayedOnly = null,Object? searching = null,Object? searchQuery = null,Object? error = freezed,Object? stackTrace = freezed,}) {
   return _then(PodcastState(
 podcast: freezed == podcast ? _self.podcast : podcast // ignore: cast_nullable_to_non_nullable
 as Podcast?,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
 as bool,subscribing: null == subscribing ? _self.subscribing : subscribing // ignore: cast_nullable_to_non_nullable
-as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as bool,newestFirst: null == newestFirst ? _self.newestFirst : newestFirst // ignore: cast_nullable_to_non_nullable
+as bool,unplayedOnly: null == unplayedOnly ? _self.unplayedOnly : unplayedOnly // ignore: cast_nullable_to_non_nullable
+as bool,searching: null == searching ? _self.searching : searching // ignore: cast_nullable_to_non_nullable
+as bool,searchQuery: null == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
+as String,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as dynamic,stackTrace: freezed == stackTrace ? _self.stackTrace : stackTrace // ignore: cast_nullable_to_non_nullable
 as StackTrace?,
   ));
@@ -157,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Podcast? podcast,  bool loading,  bool subscribing,  dynamic error,  StackTrace? stackTrace)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Podcast? podcast,  bool loading,  bool subscribing,  bool newestFirst,  bool unplayedOnly,  bool searching,  String searchQuery,  dynamic error,  StackTrace? stackTrace)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PodcastState() when $default != null:
-return $default(_that.podcast,_that.loading,_that.subscribing,_that.error,_that.stackTrace);case _:
+return $default(_that.podcast,_that.loading,_that.subscribing,_that.newestFirst,_that.unplayedOnly,_that.searching,_that.searchQuery,_that.error,_that.stackTrace);case _:
   return orElse();
 
 }
@@ -178,10 +182,10 @@ return $default(_that.podcast,_that.loading,_that.subscribing,_that.error,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Podcast? podcast,  bool loading,  bool subscribing,  dynamic error,  StackTrace? stackTrace)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Podcast? podcast,  bool loading,  bool subscribing,  bool newestFirst,  bool unplayedOnly,  bool searching,  String searchQuery,  dynamic error,  StackTrace? stackTrace)  $default,) {final _that = this;
 switch (_that) {
 case _PodcastState():
-return $default(_that.podcast,_that.loading,_that.subscribing,_that.error,_that.stackTrace);}
+return $default(_that.podcast,_that.loading,_that.subscribing,_that.newestFirst,_that.unplayedOnly,_that.searching,_that.searchQuery,_that.error,_that.stackTrace);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -195,10 +199,10 @@ return $default(_that.podcast,_that.loading,_that.subscribing,_that.error,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Podcast? podcast,  bool loading,  bool subscribing,  dynamic error,  StackTrace? stackTrace)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Podcast? podcast,  bool loading,  bool subscribing,  bool newestFirst,  bool unplayedOnly,  bool searching,  String searchQuery,  dynamic error,  StackTrace? stackTrace)?  $default,) {final _that = this;
 switch (_that) {
 case _PodcastState() when $default != null:
-return $default(_that.podcast,_that.loading,_that.subscribing,_that.error,_that.stackTrace);case _:
+return $default(_that.podcast,_that.loading,_that.subscribing,_that.newestFirst,_that.unplayedOnly,_that.searching,_that.searchQuery,_that.error,_that.stackTrace);case _:
   return null;
 
 }
@@ -210,12 +214,16 @@ return $default(_that.podcast,_that.loading,_that.subscribing,_that.error,_that.
 
 
 class _PodcastState extends PodcastState implements WithError {
-  const _PodcastState({this.podcast, this.loading = true, this.subscribing = false, this.error, this.stackTrace}): super._();
+  const _PodcastState({this.podcast, this.loading = true, this.subscribing = false, this.newestFirst = true, this.unplayedOnly = false, this.searching = false, this.searchQuery = '', this.error, this.stackTrace}): super._();
   
 
 @override final  Podcast? podcast;
 @override@JsonKey() final  bool loading;
 @override@JsonKey() final  bool subscribing;
+@override@JsonKey() final  bool newestFirst;
+@override@JsonKey() final  bool unplayedOnly;
+@override@JsonKey() final  bool searching;
+@override@JsonKey() final  String searchQuery;
 @override final  dynamic error;
 @override final  StackTrace? stackTrace;
 
@@ -229,18 +237,18 @@ _$PodcastStateCopyWith<_PodcastState> get copyWith => __$PodcastStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PodcastState&&(identical(other.podcast, podcast) || other.podcast == podcast)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.subscribing, subscribing) || other.subscribing == subscribing)&&const DeepCollectionEquality().equals(other.error, error)&&(identical(other.stackTrace, stackTrace) || other.stackTrace == stackTrace));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PodcastState&&(identical(other.podcast, podcast) || other.podcast == podcast)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.subscribing, subscribing) || other.subscribing == subscribing)&&(identical(other.newestFirst, newestFirst) || other.newestFirst == newestFirst)&&(identical(other.unplayedOnly, unplayedOnly) || other.unplayedOnly == unplayedOnly)&&(identical(other.searching, searching) || other.searching == searching)&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&const DeepCollectionEquality().equals(other.error, error)&&(identical(other.stackTrace, stackTrace) || other.stackTrace == stackTrace));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,podcast,loading,subscribing,const DeepCollectionEquality().hash(error),stackTrace);
+    return Object.hash(runtimeType,podcast,loading,subscribing,newestFirst,unplayedOnly,searching,searchQuery,const DeepCollectionEquality().hash(error),stackTrace);
 }
 
 @override
 String toString() {
-    return 'PodcastState(podcast: $podcast, loading: $loading, subscribing: $subscribing, error: $error, stackTrace: $stackTrace)';
+    return 'PodcastState(podcast: $podcast, loading: $loading, subscribing: $subscribing, newestFirst: $newestFirst, unplayedOnly: $unplayedOnly, searching: $searching, searchQuery: $searchQuery, error: $error, stackTrace: $stackTrace)';
 }
 
 
@@ -251,7 +259,7 @@ abstract mixin class _$PodcastStateCopyWith<$Res> implements $PodcastStateCopyWi
   factory _$PodcastStateCopyWith(_PodcastState value, $Res Function(_PodcastState) _then) = __$PodcastStateCopyWithImpl;
 @override @useResult
 $Res call({
- Podcast? podcast, bool loading, bool subscribing, dynamic error, StackTrace? stackTrace
+ Podcast? podcast, bool loading, bool subscribing, bool newestFirst, bool unplayedOnly, bool searching, String searchQuery, dynamic error, StackTrace? stackTrace
 });
 
 
@@ -268,12 +276,16 @@ class __$PodcastStateCopyWithImpl<$Res>
 
 /// Create a copy of PodcastState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? podcast = freezed,Object? loading = null,Object? subscribing = null,Object? error = freezed,Object? stackTrace = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? podcast = freezed,Object? loading = null,Object? subscribing = null,Object? newestFirst = null,Object? unplayedOnly = null,Object? searching = null,Object? searchQuery = null,Object? error = freezed,Object? stackTrace = freezed,}) {
   return _then(_PodcastState(
 podcast: freezed == podcast ? _self.podcast : podcast // ignore: cast_nullable_to_non_nullable
 as Podcast?,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
 as bool,subscribing: null == subscribing ? _self.subscribing : subscribing // ignore: cast_nullable_to_non_nullable
-as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as bool,newestFirst: null == newestFirst ? _self.newestFirst : newestFirst // ignore: cast_nullable_to_non_nullable
+as bool,unplayedOnly: null == unplayedOnly ? _self.unplayedOnly : unplayedOnly // ignore: cast_nullable_to_non_nullable
+as bool,searching: null == searching ? _self.searching : searching // ignore: cast_nullable_to_non_nullable
+as bool,searchQuery: null == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
+as String,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as dynamic,stackTrace: freezed == stackTrace ? _self.stackTrace : stackTrace // ignore: cast_nullable_to_non_nullable
 as StackTrace?,
   ));

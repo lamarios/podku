@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:logging/logging.dart';
 import 'package:openapi/openapi.dart';
+import 'package:podku/episodes/models/episode_progress.dart';
 import 'package:podku/main.dart';
 import 'package:podku/player/states/player.dart';
 import 'package:podku/utils.dart';
@@ -48,6 +49,16 @@ class PodcastCubit extends Cubit<PodcastState> {
     }
   }
 
+  void toggleSortOrder() => emit(state.copyWith(newestFirst: !state.newestFirst));
+
+  void setUnplayedOnly(bool unplayedOnly) => emit(state.copyWith(unplayedOnly: unplayedOnly));
+
+  void setSearchQuery(String query) => emit(state.copyWith(searchQuery: query));
+
+  void openSearch() => emit(state.copyWith(searching: true));
+
+  void closeSearch() => emit(state.copyWith(searching: false, searchQuery: ''));
+
   Future<void> subscribe() async {
     try {
       emit(state.copyWith(subscribing: true));
@@ -91,6 +102,10 @@ sealed class PodcastState with _$PodcastState implements WithError {
     Podcast? podcast,
     @Default(true) bool loading,
     @Default(false) bool subscribing,
+    @Default(true) bool newestFirst,
+    @Default(false) bool unplayedOnly,
+    @Default(false) bool searching,
+    @Default('') String searchQuery,
     dynamic error,
     StackTrace? stackTrace,
   }) = _PodcastState;
@@ -98,4 +113,27 @@ sealed class PodcastState with _$PodcastState implements WithError {
   const PodcastState._();
 
   bool get subscribed => podcast?.id != null && podcast?.id != unsubbedPodcastUuid;
+
+  /// Most recent episode, regardless of the current sort/filter.
+  Episode? get latestEpisode => _byDate(podcast?.episodes ?? [], newestFirst: true).firstOrNull;
+
+  bool get isFiltering => (unplayedOnly && subscribed) || searchQuery.trim().isNotEmpty;
+
+  /// Episodes as they should be displayed, using the selected sort order, filter and search query.
+  List<Episode> get visibleEpisodes {
+    var episodes = podcast?.episodes ?? [];
+    if (unplayedOnly && subscribed) {
+      episodes = episodes.where((e) => e.progressPercent < playedThreshold).toList();
+    }
+    final query = searchQuery.trim().toLowerCase();
+    if (query.isNotEmpty) {
+      episodes = episodes.where((e) => (e.title ?? '').toLowerCase().contains(query)).toList();
+    }
+    return _byDate(episodes, newestFirst: newestFirst);
+  }
+
+  static List<Episode> _byDate(List<Episode> episodes, {required bool newestFirst}) {
+    final sorted = [...episodes]..sort((a, b) => (a.pubDateMillis ?? 0).compareTo(b.pubDateMillis ?? 0));
+    return newestFirst ? sorted.reversed.toList() : sorted;
+  }
 }

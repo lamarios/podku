@@ -522,6 +522,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI'**
   String get aiTranscriptLanguage;
+
+  /// No description provided for @playLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Play latest'**
+  String get playLatest;
+
+  /// No description provided for @website.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get website;
+
+  /// No description provided for @showMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get showMore;
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// No description provided for @newestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get newestFirst;
+
+  /// No description provided for @oldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get oldestFirst;
+
+  /// No description provided for @unplayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unplayed'**
+  String get unplayed;
+
+  /// No description provided for @noUnplayedEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up, no unplayed episodes'**
+  String get noUnplayedEpisodes;
+
+  /// No description provided for @searchEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Search episodes'**
+  String get searchEpisodes;
+
+  /// No description provided for @closeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get closeSearch;
+
+  /// No description provided for @noMatchingEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'No episodes match your search'**
+  String get noMatchingEpisodes;
+
+  /// No description provided for @unsubscribeConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribe from {name}?'**
+  String unsubscribeConfirmation(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
