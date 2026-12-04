@@ -12,8 +12,6 @@ import 'package:podku/server/states/server.dart';
 import 'package:podku/utils.dart';
 import 'package:podku/utils/models/breakpoint.dart';
 
-const double _playedThreshold = 0.95;
-
 class EpisodePlayButton extends StatelessWidget {
   final Episode episode;
   final bool offline;
@@ -91,7 +89,7 @@ class EpisodePlayButton extends StatelessWidget {
               },
               color: isEpisodePlaying
                   ? colors.primary
-                  : playerProgress > _playedThreshold
+                  : playerProgress > playedThreshold
                   ? Colors.green
                   : null,
               icon: SingleMotionBuilder(
