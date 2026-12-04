@@ -4,6 +4,7 @@ package com.github.lamarios.podku.search;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.github.lamarios.podku.utils.FastUrlCrypto;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -34,6 +35,14 @@ public class SearchResult {
 
   @JsonProperty("color")
   private String color;
+
+  /**
+   * Release date of the podcast's latest episode (ISO-8601, e.g. "2024-05-01T12:00:00Z"), as given
+   * by iTunes. Only read from iTunes, it isn't part of the API.
+   */
+  @JsonProperty(value = "releaseDate", access = JsonProperty.Access.WRITE_ONLY)
+  @Schema(hidden = true)
+  private String releaseDate;
 
   /**
    * Returns the encrypted artwork URL.
@@ -221,5 +230,23 @@ public class SearchResult {
    */
   public void setPrimaryGenreName(String primaryGenreName) {
     this.primaryGenreName = primaryGenreName;
+  }
+
+  /**
+   * Gets the release date of the podcast's latest episode, as given by iTunes.
+   *
+   * @return ISO-8601 date, may be null
+   */
+  public String getReleaseDate() {
+    return releaseDate;
+  }
+
+  /**
+   * Sets the release date of the podcast's latest episode.
+   *
+   * @param releaseDate ISO-8601 date
+   */
+  public void setReleaseDate(String releaseDate) {
+    this.releaseDate = releaseDate;
   }
 }

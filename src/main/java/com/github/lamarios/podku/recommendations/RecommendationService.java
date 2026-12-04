@@ -14,6 +14,8 @@ import com.github.lamarios.podku.search.ItunesPodcastSearch;
 import com.github.lamarios.podku.search.SearchResult;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -97,6 +99,9 @@ public class RecommendationService {
   private static final int MAX_PER_KEYWORD = 2;
 
   private static final String CHART_SOURCE = "";
+
+  /** Podcasts without a new episode for this long are considered dead and not recommended. */
+  static final Duration MAX_INACTIVITY = Duration.ofDays(365);
 
   /** Boost given to a candidate sharing the primary genre of the episode's podcast. */
   private static final double SAME_GENRE_BOOST = 1.5;
@@ -402,6 +407,8 @@ public class RecommendationService {
    * keyword search mostly matches podcast names, so "leadership" in an episode title about Nvidia
    * finds business coaching shows, and a host named Chacos finds Gran Chaco history podcasts.
    *
+   * <p>Podcasts without an episode in {@link #MAX_INACTIVITY} are dropped.
+   *
    * @param podcast the episode's podcast, excluded from the candidates
    * @param keywords the episode's keywords, most distinctive first
    * @param itunesEntry the podcast's iTunes entry, for its genre
@@ -451,6 +458,7 @@ public class RecommendationService {
         .forEach(excluded::add);
 
     Set<String> genres = itunesEntry.map(RecommendationService::specificGenres).orElse(Set.of());
+    Instant activeSince = Instant.now().minus(MAX_INACTIVITY);
 
     List<Iterator<SearchResult>> iterators =
         sources.stream().map(f -> f.join().iterator()).toList();
@@ -466,13 +474,37 @@ public class RecommendationService {
           String url = normalizeUrl(candidate.getFeedUrl());
           boolean sharesGenre =
               genres.isEmpty() || specificGenres(candidate).stream().anyMatch(genres::contains);
-          if (!url.isEmpty() && !excluded.contains(url) && sharesGenre) {
+          if (!url.isEmpty()
+              && !excluded.contains(url)
+              && sharesGenre
+              && isActive(candidate, activeSince)) {
             candidates.putIfAbsent(url, new Candidate(candidate, sourceNames.get(i)));
           }
         }
       }
     }
     return candidates.values();
+  }
+
+  /**
+   * Whether a podcast published an episode recently, according to its iTunes release date (the date
+   * of its latest episode). Podcasts whose release date is missing or invalid are kept.
+   *
+   * @param result the podcast
+   * @param activeSince the date its latest episode must be after
+   * @return false if its latest episode is older than {@code activeSince}
+   */
+  static boolean isActive(SearchResult result, Instant activeSince) {
+    String releaseDate = result.getReleaseDate();
+    if (releaseDate == null || releaseDate.isBlank()) {
+      return true;
+    }
+    try {
+      return OffsetDateTime.parse(releaseDate).toInstant().isAfter(activeSince);
+    } catch (DateTimeParseException e) {
+      log.debug("Invalid iTunes release date {}: {}", releaseDate, e.getMessage());
+      return true;
+    }
   }
 
   /**

@@ -13,6 +13,8 @@ import com.github.lamarios.podku.mock.MockFeedController;
 import com.github.lamarios.podku.podcasts.PodcastService;
 import com.github.lamarios.podku.search.ItunesPodcastSearch;
 import com.github.lamarios.podku.search.SearchResult;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -172,6 +174,44 @@ public class RecommendationServiceTest extends TestContainerTest {
         recommendationController.getEpisodeRecommendations(episode.getId(), 6).stream()
             .map(SearchResult::getCollectionName)
             .toList());
+  }
+
+  @Test
+  public void testSkipsInactivePodcasts() {
+    Episode episode = subscribeToSource();
+    MockFeedController.serve(
+        "k8s", feed("Containers Today", "Kubernetes news", "Kubernetes container orchestration"));
+    MockFeedController.serve(
+        "old-k8s",
+        feed("Containers Yesterday", "Kubernetes news", "Kubernetes container orchestration"));
+
+    SearchResult active = result("Containers Today", "k8s");
+    active.setReleaseDate(Instant.now().minus(Duration.ofDays(30)).toString());
+    SearchResult inactive = result("Containers Yesterday", "old-k8s");
+    inactive.setReleaseDate("2021-03-14T08:00:00Z");
+
+    when(itunesPodcastSearch.searchWithoutColors(anyString(), anyString(), anyInt()))
+        .thenAnswer(_ -> new ArrayList<>(List.of(inactive, active)));
+    when(itunesPodcastSearch.withColors(any())).thenAnswer(inv -> inv.getArgument(0));
+
+    assertEquals(
+        List.of("Containers Today"),
+        recommendationController.getEpisodeRecommendations(episode.getId(), 6).stream()
+            .map(SearchResult::getCollectionName)
+            .toList());
+  }
+
+  @Test
+  public void testIsActive() {
+    Instant since = Instant.parse("2025-01-01T00:00:00Z");
+    SearchResult result = new SearchResult();
+    assertTrue(RecommendationService.isActive(result, since), "unknown date is kept");
+    result.setReleaseDate("not a date");
+    assertTrue(RecommendationService.isActive(result, since), "invalid date is kept");
+    result.setReleaseDate("2025-06-01T07:00:00Z");
+    assertTrue(RecommendationService.isActive(result, since));
+    result.setReleaseDate("2024-12-31T23:00:00Z");
+    assertFalse(RecommendationService.isActive(result, since));
   }
 
   @Test
