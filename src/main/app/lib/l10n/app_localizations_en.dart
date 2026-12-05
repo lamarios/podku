@@ -280,4 +280,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String unsubscribeConfirmation(String name) {
     return 'Unsubscribe from $name?';
   }
+
+  @override
+  String get nowPlaying => 'Now playing';
+
+  @override
+  String get minimizePlayer => 'Minimize player';
+
+  @override
+  String get closePlayer => 'Close player';
+
+  @override
+  String get volume => 'Volume';
+
+  @override
+  String get playbackSpeed => 'Playback speed';
+
+  @override
+  String get showTranscript => 'Show transcript';
+
+  @override
+  String get hideTranscript => 'Hide transcript';
 }

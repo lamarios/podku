@@ -14,7 +14,10 @@ class ProgressBar extends StatelessWidget {
   final double height;
   final bool scrobblingDot;
 
-  const ProgressBar({super.key, required this.height, this.scrobblingDot = false});
+  /// Color of the unplayed part of the track, defaults to the theme's.
+  final Color? trackColor;
+
+  const ProgressBar({super.key, required this.height, this.scrobblingDot = false, this.trackColor});
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +76,9 @@ class ProgressBar extends StatelessWidget {
                       value: progress.clamp(0, 1),
                       stopSize: 0,
                       strokeWidth: 3,
+                      // the default track is much thicker than the wave, match it instead
+                      trackStrokeWidth: 3,
+                      trackColor: trackColor,
                       amplitude: value,
                     );
             },
