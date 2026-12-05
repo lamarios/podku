@@ -87,5 +87,12 @@
     "placeholders": {
       "name": {"type": "String"}
     }
-  }
+  },
+  "nowPlaying": "Now playing",
+  "minimizePlayer": "Minimize player",
+  "closePlayer": "Close player",
+  "volume": "Volume",
+  "playbackSpeed": "Playback speed",
+  "showTranscript": "Show transcript",
+  "hideTranscript": "Hide transcript"
 }

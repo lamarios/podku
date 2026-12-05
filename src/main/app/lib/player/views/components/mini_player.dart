@@ -120,7 +120,11 @@ class MiniPlayer extends StatelessWidget {
                                           ],
                                         ),
                                       Gap(pu2),
-                                      ProgressBar(height: 5),
+                                      ProgressBar(
+                                        height: 5,
+                                        // the default track is the same container color as the card behind it
+                                        trackColor: colors.onPrimaryContainer.withValues(alpha: 0.25),
+                                      ),
                                     ],
                                   ),
                                 ),

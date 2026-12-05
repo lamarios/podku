@@ -4,7 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:material_3_expressive/components/app_bars/m3e_app_bars.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_3_expressive/components/buttons/m3e_buttons.dart';
 import 'package:material_3_expressive/components/cards/m3e_cards.dart';
+import 'package:material_3_expressive/components/icon_buttons/m3e_icon_buttons.dart';
 import 'package:material_3_expressive/components/menus/m3e_menus.dart';
 import 'package:material_3_expressive/components/sliders/m3e_sliders.dart';
 import 'package:material_3_expressive/components/snackbar/m3e_snackbar.dart';
@@ -41,7 +45,13 @@ const double _imageWidth = 170;
 /// spring as the cookie morph so the image gets the same bounce as the mini player's one.
 double bigPlayerImageScale(double playingValue) => lerpDouble(1, 1.2, playingValue)!;
 
-const double _bigControlsWidth = 104;
+const double _skipControlsWidth = 96;
+const double _playControlWidth = 136;
+
+/// Below this width the playback controls use the smaller (lg) button size.
+const double _compactControlsBreakpoint = 420;
+const double _compactSkipControlsWidth = 72;
+const double _compactPlayControlWidth = 112;
 
 class BigPlayer extends StatelessWidget {
   /// Key of the podcast image slot, used to measure where the image is when expanding from the mini player.
@@ -84,14 +94,33 @@ class BigPlayer extends StatelessWidget {
             // the transcript overlay already blurs and tints what's under the app bar
             tinted: !showTranscript,
             appBar: M3EAppBar.top(
+              // the transcript has its own close button, hide these so they aren't pressed by mistake
               leading: isMobile
-                  ? IconButton(
-                      onPressed: () => context.read<PlayerCubit>().showPlayers(true, false),
-                      icon: Icon(Icons.keyboard_arrow_down),
+                  ? _HiddenWhile(
+                      hidden: showTranscript,
+                      child: IconButton(
+                        tooltip: locals.minimizePlayer,
+                        onPressed: () => context.read<PlayerCubit>().showPlayers(true, false),
+                        icon: Icon(Icons.keyboard_arrow_down),
+                      ),
                     )
                   : SizedBox.shrink(),
+              centerTitle: true,
+              title: Text(
+                locals.nowPlaying.toUpperCase(),
+                style: textTheme.labelLarge?.copyWith(color: colors.onSurfaceVariant, letterSpacing: 1.5),
+              ),
               backgroundColor: Colors.transparent,
-              actions: [IconButton(onPressed: () => context.read<PlayerCubit>().stop(), icon: Icon(Icons.close))],
+              actions: [
+                _HiddenWhile(
+                  hidden: showTranscript,
+                  child: IconButton(
+                    tooltip: locals.closePlayer,
+                    onPressed: () => context.read<PlayerCubit>().stop(),
+                    icon: Icon(Icons.close),
+                  ),
+                ),
+              ],
             ),
           ),
           body: Builder(
@@ -115,263 +144,304 @@ class BigPlayer extends StatelessWidget {
                         fit: .expand,
                         children: [
                           SingleChildScrollView(
-                            padding: .only(top: topPadding),
                             child: Column(
                               crossAxisAlignment: .stretch,
                               children: [
-                                Padding(
-                                  padding: .only(top: pu8),
-                                  child: Column(
-                                    mainAxisAlignment: .center,
-                                    crossAxisAlignment: .stretch,
-                                    children: [
-                                      Center(
-                                        child: Builder(
-                                          builder: (context) {
-                                            // the video of the episode replaces the podcast image
-                                            if (showingVideo) {
-                                              return PlayerVideo(scale: 1, borderRadius: pu4);
-                                            }
-                                            return SizedBox(
-                                              key: imageKey,
-                                              width: _imageWidth,
-                                              height: _imageWidth,
-                                              child: Opacity(
-                                                opacity: hideImage ? 0 : 1,
-                                                // same spring and shape as the mini player so expanding /
-                                                // collapsing only changes the image size
-                                                child: SingleMotionBuilder(
-                                                  motion: MaterialSpringMotion.expressiveSpatialFast(),
-                                                  value: playing ? 1 : 0,
-                                                  // the key is outside the scale: the expandable player measures
-                                                  // the slot's layout box and applies the playing scale itself
-                                                  builder: (context, playingValue, child) => Transform.scale(
-                                                    scale: bigPlayerImageScale(playingValue),
-                                                    child: PlayingPodcastImage(
-                                                      podcast: episode.podcast!,
-                                                      size: _imageWidth,
-                                                      playingValue: playingValue,
-                                                      borderColor: colors.primary,
+                                // same artwork tinted backdrop as the podcast screen, starting under the app bar
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: .topCenter,
+                                      end: .bottomCenter,
+                                      colors: [
+                                        colors.primaryContainer,
+                                        colors.primaryContainer.withValues(alpha: 0.35),
+                                        colors.surface,
+                                      ],
+                                      stops: [0, 0.45, 1],
+                                    ),
+                                  ),
+                                  child: Padding(
+                                    padding: .only(top: topPadding + pu8, bottom: pu4),
+                                    child: Column(
+                                      mainAxisAlignment: .center,
+                                      crossAxisAlignment: .stretch,
+                                      children: [
+                                        Center(
+                                          child: Builder(
+                                            builder: (context) {
+                                              // the video of the episode replaces the podcast image
+                                              if (showingVideo) {
+                                                return PlayerVideo(scale: 1, borderRadius: pu4);
+                                              }
+                                              return SizedBox(
+                                                key: imageKey,
+                                                width: _imageWidth,
+                                                height: _imageWidth,
+                                                child: Opacity(
+                                                  opacity: hideImage ? 0 : 1,
+                                                  // same spring and shape as the mini player so expanding /
+                                                  // collapsing only changes the image size
+                                                  child: SingleMotionBuilder(
+                                                    motion: MaterialSpringMotion.expressiveSpatialFast(),
+                                                    value: playing ? 1 : 0,
+                                                    // the key is outside the scale: the expandable player measures
+                                                    // the slot's layout box and applies the playing scale itself
+                                                    builder: (context, playingValue, child) => Transform.scale(
+                                                      scale: bigPlayerImageScale(playingValue),
+                                                      child: PlayingPodcastImage(
+                                                        podcast: episode.podcast!,
+                                                        size: _imageWidth,
+                                                        playingValue: playingValue,
+                                                        borderColor: colors.primary,
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                        // room for the image growing while playing (see [bigPlayerImageScale])
+                                        Gap(pu4 + _imageWidth * 0.1),
+                                        Padding(
+                                          padding: .symmetric(horizontal: pu2),
+                                          child: Text(
+                                            episode.title ?? '',
+                                            style: textTheme.titleLarge,
+                                            overflow: .ellipsis,
+                                            maxLines: 3,
+                                            textAlign: .center,
+                                          ),
+                                        ),
+                                        Gap(pu),
+                                        _PodcastLink(podcast: episode.podcast, colors: colors),
+                                        _EpisodeInfo(episode: episode, colors: colors),
+                                        Gap(pu4),
+                                        LayoutBuilder(
+                                          builder: (context, constraints) {
+                                            // the side panel on tablets / desktop is too narrow for the xl buttons
+                                            final compact = constraints.maxWidth < _compactControlsBreakpoint;
+                                            final skipWidth = compact ? _compactSkipControlsWidth : _skipControlsWidth;
+                                            final playWidth = compact ? _compactPlayControlWidth : _playControlWidth;
+                                            return Row(
+                                              mainAxisAlignment: .center,
+                                              crossAxisAlignment: .center,
+                                              children: [
+                                                SingleMotionBuilder(
+                                                  value: playing ? 1 : 0,
+                                                  from: 0,
+                                                  motion: MaterialSpringMotion.expressiveEffectsDefault(),
+                                                  builder: (context, value, child) => M3EButtonGroup(
+                                                    size: compact ? .lg : .xl,
+                                                    style: .tonal,
+                                                    onSelectedIndexChanged: (value) => switch (value) {
+                                                      0 => cubit.skip(-10),
+                                                      1 => cubit.playPause(),
+                                                      2 => cubit.skip(10),
+                                                      _ => throw UnimplementedError(),
+                                                    },
+                                                    actions: [
+                                                      M3EButtonGroupAction(
+                                                        // 1.2 sizes icon only actions to a square of the button
+                                                        // height (136) which overflows phones, keep explicit widths
+                                                        minWidth: skipWidth,
+                                                        tooltip: locals.rewind,
+                                                        icon: Icon(Icons.replay_10, color: colors.onSecondaryContainer),
+                                                      ),
+                                                      M3EButtonGroupAction(
+                                                        // the main action stands out: wider and filled
+                                                        minWidth: playWidth,
+                                                        tooltip: playing ? locals.pause : locals.play,
+                                                        decoration: M3EButtonDecoration.styleFrom(
+                                                          backgroundColor: colors.primary,
+                                                          foregroundColor: colors.onPrimary,
+                                                        ),
+                                                        icon: AnimatedIcon(
+                                                          icon: AnimatedIcons.play_pause,
+                                                          color: colors.onPrimary,
+                                                          progress: AlwaysStoppedAnimation(value),
+                                                        ),
+                                                      ),
+                                                      M3EButtonGroupAction(
+                                                        minWidth: skipWidth,
+                                                        tooltip: locals.skipForward,
+                                                        icon: Icon(
+                                                          Icons.forward_10,
+                                                          color: colors.onSecondaryContainer,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        ),
+                                        Gap(pu4),
+                                        Padding(
+                                          padding: .symmetric(horizontal: pu16),
+                                          child: ProgressBar(height: pu3, scrobblingDot: true),
+                                        ),
+                                        Gap(pu),
+                                        Builder(
+                                          builder: (context) {
+                                            final position = context.select((PlayerCubit c) => c.state.position);
+                                            final duration = context.select((PlayerCubit c) => c.state.duration);
+                                            final chapters = context.select(
+                                              (PlayerCubit c) => c.state.episode?.chapters ?? [],
+                                            );
+                                            final chapter = context.select(
+                                              (PlayerCubit c) => c.state.episode?.chapters
+                                                  ?.where((ch) => (ch.startTime ?? 0) <= c.state.position.inSeconds)
+                                                  .lastOrNull,
+                                            );
+                                            return Padding(
+                                              padding: .symmetric(horizontal: pu16),
+                                              child: Row(
+                                                mainAxisAlignment: .spaceBetween,
+                                                crossAxisAlignment: .start,
+                                                children: [
+                                                  Text(printDuration(position), style: textTheme.bodySmall),
+                                                  if (chapter != null && chapters.isNotEmpty)
+                                                    Expanded(
+                                                      child: M3EMenu(
+                                                        anchorBuilder: (context, open) {
+                                                          return InkWell(
+                                                            onTap: () => open(),
+                                                            child: Padding(
+                                                              padding: .only(bottom: pu3),
+                                                              child: Text(
+                                                                chapter.title ?? '',
+                                                                textAlign: .center,
+                                                                style: textTheme.bodySmall,
+                                                                maxLines: 2,
+                                                                overflow: .ellipsis,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        },
+                                                        children: chapters
+                                                            .map(
+                                                              (e) => M3EMenuEntry(
+                                                                label: e.title ?? '',
+                                                                onPressed: () => cubit.seek(
+                                                                  Duration(seconds: (e.startTime ?? 0).toInt()),
+                                                                ),
+                                                              ),
+                                                            )
+                                                            .toList(),
+                                                      ),
+                                                    ),
+                                                  Text(printDuration(duration), style: textTheme.bodySmall),
+                                                ],
                                               ),
                                             );
                                           },
                                         ),
-                                      ),
-                                      Gap(pu4),
-                                      Padding(
-                                        padding: .symmetric(horizontal: pu2),
-                                        child: Text(
-                                          episode.title ?? '',
-                                          style: textTheme.titleLarge,
-                                          overflow: .ellipsis,
-                                          maxLines: 3,
-                                          textAlign: .center,
-                                        ),
-                                      ),
-                                      Gap(pu4),
-                                      Row(
-                                        mainAxisAlignment: .center,
-                                        crossAxisAlignment: .center,
-                                        children: [
-                                          SingleMotionBuilder(
-                                            value: playing ? 1 : 0,
-                                            from: 0,
-                                            motion: MaterialSpringMotion.expressiveEffectsDefault(),
-                                            builder: (context, value, child) => M3EButtonGroup(
-                                              size: .xl,
-                                              style: .text,
-                                              onSelectedIndexChanged: (value) => switch (value) {
-                                                0 => cubit.skip(-10),
-                                                1 => cubit.playPause(),
-                                                2 => cubit.skip(10),
-                                                _ => throw UnimplementedError(),
-                                              },
-                                              actions: [
-                                                M3EButtonGroupAction(
-                                                  // 1.2 sizes icon only actions to a square of the button
-                                                  // height (136) which overflows phones, keep the previous width
-                                                  minWidth: _bigControlsWidth,
-                                                  icon: Icon(Icons.fast_rewind, color: colors.onSecondaryContainer),
-                                                ),
-                                                M3EButtonGroupAction(
-                                                  minWidth: _bigControlsWidth,
-                                                  icon: AnimatedIcon(
-                                                    icon: AnimatedIcons.play_pause,
-                                                    color: colors.onSecondaryContainer,
-                                                    progress: AlwaysStoppedAnimation(value),
-                                                  ),
-                                                ),
-                                                M3EButtonGroupAction(
-                                                  minWidth: _bigControlsWidth,
-                                                  icon: Icon(Icons.fast_forward, color: colors.onSecondaryContainer),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Gap(pu4),
-                                      Padding(
-                                        padding: .symmetric(horizontal: pu16),
-                                        child: ProgressBar(height: pu3, scrobblingDot: true),
-                                      ),
-                                      Gap(pu),
-                                      Builder(
-                                        builder: (context) {
-                                          final position = context.select((PlayerCubit c) => c.state.position);
-                                          final duration = context.select((PlayerCubit c) => c.state.duration);
-                                          final chapters = context.select(
-                                            (PlayerCubit c) => c.state.episode?.chapters ?? [],
-                                          );
-                                          final chapter = context.select(
-                                            (PlayerCubit c) => c.state.episode?.chapters
-                                                ?.where((ch) => (ch.startTime ?? 0) <= c.state.position.inSeconds)
-                                                .lastOrNull,
-                                          );
-                                          return Padding(
-                                            padding: .symmetric(horizontal: pu16),
-                                            child: Row(
-                                              mainAxisAlignment: .spaceBetween,
-                                              crossAxisAlignment: .start,
-                                              children: [
-                                                Text(printDuration(position), style: textTheme.bodySmall),
-                                                if (chapter != null && chapters.isNotEmpty)
-                                                  Expanded(
-                                                    child: M3EMenu(
-                                                      anchorBuilder: (context, open) {
-                                                        return InkWell(
-                                                          onTap: () => open(),
-                                                          child: Padding(
-                                                            padding: .only(bottom: pu3),
-                                                            child: Text(
-                                                              chapter.title ?? '',
-                                                              textAlign: .center,
-                                                              style: textTheme.bodySmall,
-                                                              maxLines: 2,
-                                                              overflow: .ellipsis,
-                                                            ),
-                                                          ),
-                                                        );
-                                                      },
-                                                      children: chapters
-                                                          .map(
-                                                            (e) => M3EMenuEntry(
-                                                              label: e.title ?? '',
-                                                              onPressed: () => cubit.seek(
-                                                                Duration(seconds: (e.startTime ?? 0).toInt()),
-                                                              ),
-                                                            ),
-                                                          )
-                                                          .toList(),
-                                                    ),
-                                                  ),
-                                                Text(printDuration(duration), style: textTheme.bodySmall),
-                                              ],
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                      Gap(pu4),
-                                      Row(
-                                        mainAxisAlignment: .center,
-                                        children: [
-                                          IconButton(
-                                            onPressed: () => cubit.setShowVolume(!showVolume),
-                                            icon: Icon(
-                                              volume == 0
-                                                  ? Icons.volume_mute
-                                                  : volume < 30
-                                                  ? Icons.volume_down
-                                                  : Icons.volume_up,
-                                              color: showVolume ? colors.onSurface : colors.primary,
-                                            ),
-                                          ),
-                                          PlayerSpeed(),
-                                          InkWell(
-                                            onTap: () async {
-                                              var playerCubit = context.read<PlayerCubit>();
-                                              if (playerCubit.state.episode != null) {
-                                                await client.bookmarks.saveBookmark(
-                                                  bookmark: Bookmark(
-                                                    time: playerCubit.state.position.inSeconds,
-                                                    episode: playerCubit.state.episode,
-                                                  ),
-                                                );
-
-                                                actionStream.add(.refreshBookmarks);
-
-                                                if (context.mounted) {
-                                                  M3ESnackbar.show(context, message: locals.bookmarkAdded);
-                                                }
-                                              }
-                                            },
-                                            child: Row(
-                                              crossAxisAlignment: .center,
-                                              mainAxisSize: .min,
-                                              children: [
-                                                Icon(M3EIcons.bookmark, color: colors.primary),
-                                                Icon(M3EIcons.add, size: 12, color: colors.primary),
-                                              ],
-                                            ),
-                                          ),
-                                          FutureBuilder<bool>(
-                                            future: episode.hasTranscript,
-                                            builder: (context, snapshot) {
-                                              if (!(snapshot.data ?? false)) {
-                                                return SizedBox.shrink();
-                                              }
-                                              return IconButton(
-                                                onPressed: () => cubit.showTranscript(!showTranscript),
-                                                icon: Icon(Icons.closed_caption),
-                                                color: showTranscript ? colors.onSurface : colors.primary,
-                                              );
-                                            },
-                                          ),
-                                          if (playingLocally && episode.canSwitchVideo)
-                                            IconButton(
-                                              onPressed: cubit.toggleVideo,
-                                              tooltip: videoEnabled ? locals.listenToAudio : locals.watchVideo,
+                                        Gap(pu4),
+                                        Wrap(
+                                          alignment: .center,
+                                          crossAxisAlignment: .center,
+                                          spacing: pu2,
+                                          runSpacing: pu2,
+                                          children: [
+                                            M3EIconButton(
+                                              variant: .tonal,
+                                              tooltip: locals.volume,
+                                              isSelected: showVolume,
+                                              onPressed: () => cubit.setShowVolume(!showVolume),
                                               icon: Icon(
-                                                videoEnabled ? Icons.headphones : Icons.videocam,
-                                                color: colors.primary,
+                                                volume == 0
+                                                    ? Icons.volume_mute
+                                                    : volume < 30
+                                                    ? Icons.volume_down
+                                                    : Icons.volume_up,
                                               ),
                                             ),
-                                          RemotePlayers(),
-                                        ],
-                                      ),
-                                      SingleMotionBuilder(
-                                        motion: MaterialSpringMotion.expressiveSpatialFast(),
-                                        value: showVolume ? 1 : 0,
-                                        builder: (context, value, child) {
-                                          var sliderTheme = M3ETheme.of(context).sliderTheme;
-                                          return value < 0.1
-                                              ? SizedBox.shrink()
-                                              : SizedBox(
-                                                  height: lerpDouble(0, 45, value),
-                                                  child: Padding(
-                                                    padding: .symmetric(horizontal: pu16),
-                                                    child: M3ESlider(
-                                                      value: volume.clamp(0, 100),
-                                                      min: 0,
-                                                      max: 100,
-                                                      trackThickness: lerpDouble(0, sliderTheme.trackHeight, value),
-                                                      thumbLength: lerpDouble(0, sliderTheme.handleHeight, value),
-
-                                                      onChangeEnd: (value) => cubit.setVolume(value, onChangeEnd: true),
-                                                      onChanged: (value) => cubit.setVolume(value, onChangeEnd: false),
+                                            PlayerSpeed(),
+                                            M3EIconButton(
+                                              variant: .tonal,
+                                              tooltip: locals.addBookmark,
+                                              icon: Icon(Icons.bookmark_add_outlined),
+                                              onPressed: () async {
+                                                var playerCubit = context.read<PlayerCubit>();
+                                                if (playerCubit.state.episode != null) {
+                                                  await client.bookmarks.saveBookmark(
+                                                    bookmark: Bookmark(
+                                                      time: playerCubit.state.position.inSeconds,
+                                                      episode: playerCubit.state.episode,
                                                     ),
-                                                  ),
+                                                  );
+
+                                                  actionStream.add(.refreshBookmarks);
+
+                                                  if (context.mounted) {
+                                                    M3ESnackbar.show(context, message: locals.bookmarkAdded);
+                                                  }
+                                                }
+                                              },
+                                            ),
+                                            FutureBuilder<bool>(
+                                              future: episode.hasTranscript,
+                                              builder: (context, snapshot) {
+                                                if (!(snapshot.data ?? false)) {
+                                                  return SizedBox.shrink();
+                                                }
+                                                return M3EIconButton(
+                                                  variant: .tonal,
+                                                  tooltip: showTranscript
+                                                      ? locals.hideTranscript
+                                                      : locals.showTranscript,
+                                                  isSelected: showTranscript,
+                                                  onPressed: () => cubit.showTranscript(!showTranscript),
+                                                  icon: Icon(Icons.closed_caption),
                                                 );
-                                        },
-                                      ),
-                                    ],
+                                              },
+                                            ),
+                                            if (playingLocally && episode.canSwitchVideo)
+                                              M3EIconButton(
+                                                variant: .tonal,
+                                                onPressed: cubit.toggleVideo,
+                                                tooltip: videoEnabled ? locals.listenToAudio : locals.watchVideo,
+                                                icon: Icon(videoEnabled ? Icons.headphones : Icons.videocam),
+                                              ),
+                                            RemotePlayers(),
+                                          ],
+                                        ),
+                                        SingleMotionBuilder(
+                                          motion: MaterialSpringMotion.expressiveSpatialFast(),
+                                          value: showVolume ? 1 : 0,
+                                          builder: (context, value, child) {
+                                            var sliderTheme = M3ETheme.of(context).sliderTheme;
+                                            return value < 0.1
+                                                ? SizedBox.shrink()
+                                                : SizedBox(
+                                                    height: lerpDouble(0, 45, value),
+                                                    child: Padding(
+                                                      padding: .symmetric(horizontal: pu16),
+                                                      child: M3ESlider(
+                                                        value: volume.clamp(0, 100),
+                                                        min: 0,
+                                                        max: 100,
+                                                        trackThickness: lerpDouble(0, sliderTheme.trackHeight, value),
+                                                        thumbLength: lerpDouble(0, sliderTheme.handleHeight, value),
+
+                                                        onChangeEnd: (value) =>
+                                                            cubit.setVolume(value, onChangeEnd: true),
+                                                        onChanged: (value) =>
+                                                            cubit.setVolume(value, onChangeEnd: false),
+                                                      ),
+                                                    ),
+                                                  );
+                                          },
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                                 Padding(
-                                  padding: .all(pu4),
+                                  padding: .fromLTRB(pu4, 0, pu4, pu4),
                                   child: M3ECard(
                                     color: colors.surfaceContainerHigh,
                                     child: Column(
@@ -402,6 +472,82 @@ class BigPlayer extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Fades [child] out and makes it non interactive while [hidden], keeping its space so the layout doesn't jump.
+class _HiddenWhile extends StatelessWidget {
+  final bool hidden;
+  final Widget child;
+
+  const _HiddenWhile({required this.hidden, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      ignoring: hidden,
+      child: ExcludeSemantics(
+        excluding: hidden,
+        child: AnimatedOpacity(opacity: hidden ? 0 : 1, duration: animationDuration, child: child),
+      ),
+    );
+  }
+}
+
+/// Name of the playing podcast, opening the podcast screen when tapped.
+class _PodcastLink extends StatelessWidget {
+  final PodcastLight? podcast;
+  final M3EColorScheme colors;
+
+  const _PodcastLink({required this.podcast, required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final podcast = this.podcast;
+    if (podcast?.name == null) return SizedBox.shrink();
+    final textTheme = M3ETheme.of(context).textTheme;
+
+    return Center(
+      child: TextButton(
+        onPressed: podcast!.id == null
+            ? null
+            : () {
+                final breakPoint = BreakPoint.of(context);
+                // on small screens the big player covers the podcast screen
+                if (breakPoint == .mobile || breakPoint == .tablet) {
+                  context.read<PlayerCubit>().showPlayers(true, false);
+                }
+                context.push('/podcast/${podcast.id}');
+              },
+        child: Text(
+          podcast.name!,
+          style: textTheme.titleMedium?.copyWith(color: colors.primary),
+          textAlign: .center,
+          maxLines: 1,
+          overflow: .ellipsis,
+        ),
+      ),
+    );
+  }
+}
+
+/// Publication date and duration of the playing episode.
+class _EpisodeInfo extends StatelessWidget {
+  final Episode episode;
+  final M3EColorScheme colors;
+
+  const _EpisodeInfo({required this.episode, required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final style = M3ETheme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant);
+    final parts = [
+      if (episode.pubDateMillis != null)
+        DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(episode.pubDateMillis!)),
+      if (episode.durationSeconds != null) printDuration(Duration(seconds: episode.durationSeconds!)),
+    ];
+    if (parts.isEmpty) return SizedBox.shrink();
+    return Text(parts.join(' · '), style: style, textAlign: .center);
   }
 }
 
@@ -473,6 +619,7 @@ class _TranscriptPlaybackControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = M3ETheme.of(context).colorScheme;
     final cubit = context.read<PlayerCubit>();
+    final locals = AppLocalizations.of(context)!;
     final playing = context.select((PlayerCubit c) => c.state.playing);
 
     return Stack(
@@ -492,7 +639,10 @@ class _TranscriptPlaybackControls extends StatelessWidget {
               _ => throw UnimplementedError(),
             },
             actions: [
-              M3EButtonGroupAction(icon: Icon(Icons.fast_rewind, color: colors.onSecondaryContainer)),
+              M3EButtonGroupAction(
+                tooltip: locals.rewind,
+                icon: Icon(Icons.replay_10, color: colors.onSecondaryContainer),
+              ),
               M3EButtonGroupAction(
                 icon: AnimatedIcon(
                   icon: AnimatedIcons.play_pause,
@@ -500,13 +650,17 @@ class _TranscriptPlaybackControls extends StatelessWidget {
                   progress: AlwaysStoppedAnimation(value),
                 ),
               ),
-              M3EButtonGroupAction(icon: Icon(Icons.fast_forward, color: colors.onSecondaryContainer)),
+              M3EButtonGroupAction(
+                tooltip: locals.skipForward,
+                icon: Icon(Icons.forward_10, color: colors.onSecondaryContainer),
+              ),
             ],
           ),
         ),
         Align(
           alignment: .centerRight,
           child: IconButton(
+            tooltip: locals.hideTranscript,
             onPressed: () => cubit.showTranscript(false),
             icon: Icon(Icons.closed_caption_disabled),
             color: colors.primary,

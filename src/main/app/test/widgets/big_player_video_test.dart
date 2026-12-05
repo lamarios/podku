@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/components/icon_buttons/m3e_icon_buttons.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:nock/nock.dart';
 import 'package:openapi/openapi.dart';
@@ -91,15 +92,18 @@ void main() {
     await tester.pump(const Duration(seconds: 15));
   }
 
+  /// The player buttons are M3E icon buttons, whose tooltip isn't a [Tooltip] widget, so find them by their tooltip.
+  Finder buttonWithTooltip(String tooltip) => find.byWidgetPredicate((w) => w is M3EIconButton && w.tooltip == tooltip);
+
   Finder toggleButton() => find.byWidgetPredicate(
-    (w) => w is IconButton && (w.tooltip == 'Watch the video' || w.tooltip == 'Listen to the audio'),
+    (w) => w is M3EIconButton && (w.tooltip == 'Watch the video' || w.tooltip == 'Listen to the audio'),
   );
 
   group('audio / video toggle', () {
     testWidgets('offers to watch the video of an episode being listened to', (tester) async {
       await pumpBigPlayer(tester, files: [audioFileJson(), videoFileJson()]);
 
-      expect(find.byTooltip('Watch the video'), findsOneWidget);
+      expect(buttonWithTooltip('Watch the video'), findsOneWidget);
       expect(find.byIcon(Icons.videocam), findsOneWidget);
       await finish(tester);
     });
@@ -107,7 +111,7 @@ void main() {
     testWidgets('offers to listen to the audio of an episode being watched', (tester) async {
       await pumpBigPlayer(tester, files: [audioFileJson(), videoFileJson()], videoEnabled: true, showingVideo: true);
 
-      expect(find.byTooltip('Listen to the audio'), findsOneWidget);
+      expect(buttonWithTooltip('Listen to the audio'), findsOneWidget);
       expect(find.byIcon(Icons.headphones), findsOneWidget);
       await finish(tester);
     });

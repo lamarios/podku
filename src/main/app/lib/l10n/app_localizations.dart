@@ -594,6 +594,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unsubscribe from {name}?'**
   String unsubscribeConfirmation(String name);
+
+  /// No description provided for @nowPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get nowPlaying;
+
+  /// No description provided for @minimizePlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize player'**
+  String get minimizePlayer;
+
+  /// No description provided for @closePlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Close player'**
+  String get closePlayer;
+
+  /// No description provided for @volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volume;
+
+  /// No description provided for @playbackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get playbackSpeed;
+
+  /// No description provided for @showTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Show transcript'**
+  String get showTranscript;
+
+  /// No description provided for @hideTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide transcript'**
+  String get hideTranscript;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

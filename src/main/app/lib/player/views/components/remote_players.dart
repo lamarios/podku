@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_3_expressive/components/bottom_sheets/m3e_bottom_sheets.dart';
 import 'package:material_3_expressive/components/buttons/m3e_buttons.dart';
 import 'package:material_3_expressive/components/dialogs/m3e_dialogs.dart';
+import 'package:material_3_expressive/components/icon_buttons/m3e_icon_buttons.dart';
 import 'package:material_3_expressive/foundations/m3e_icons.dart';
 import 'package:material_3_expressive/foundations/theme/m3e_theme.dart';
 import 'package:podku/l10n/app_localizations.dart';
@@ -23,9 +24,16 @@ class RemotePlayers extends StatelessWidget {
         final clients = context.select((PlayerCubit c) => c.state.clients);
         final playingLocally = context.select((PlayerCubit c) => c.isPlayingLocally);
         final currentPlayer = context.select((PlayerCubit c) => c.state.currentPlayer);
-        if (clients.length > 1) {
+        if (clients.length > 1 && playingLocally) {
+          return M3EIconButton(
+            variant: .tonal,
+            tooltip: AppLocalizations.of(context)!.devices,
+            onPressed: () => RemotePlayersDialog.open(context),
+            icon: Icon(M3EIcons.devices),
+          );
+        } else if (clients.length > 1) {
           return M3EButton.icon(
-            style: .text,
+            style: .tonal,
             label: Text(!playingLocally ? currentPlayer?.name ?? '' : ''),
             onPressed: () => RemotePlayersDialog.open(context),
             icon: Icon(
