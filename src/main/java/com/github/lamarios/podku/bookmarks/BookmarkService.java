@@ -113,23 +113,21 @@ public class BookmarkService {
                 .findAllByEpisodeAndLanguageAndStartTimeGreaterThanAndEndTimeLessThanEqual(
                     bookmark.getEpisode(), selectedLanguage, transcriptStart, transcriptEnd);
 
-        BackgroundTasks.submitBackgroundTask(
-            () -> {
-              var topic = openaiService.getBookmarkTopic(bookmarkLine, surroundingTranscripts);
-              topic.ifPresent(
-                  bookmarkTopicResponse ->
-                      TransactionHelper.doInNewTransaction(
-                          transactionManager,
-                          false,
-                          () -> {
-                            var b = bookmarkRepository.findById(bookmark.getId());
-                            if (b.isPresent()) {
-                              Bookmark bkmark = b.get();
-                              bkmark.setTopic(bookmarkTopicResponse.topic());
-                              bookmarkRepository.save(bkmark);
-                            }
-                          }));
-            });
+        BackgroundTasks.submitBackgroundTask(() -> {
+          var topic = openaiService.getBookmarkTopic(bookmarkLine, surroundingTranscripts);
+          topic.ifPresent(bookmarkTopicResponse ->
+              TransactionHelper.doInNewTransaction(
+                  transactionManager,
+                  false,
+                  () -> {
+                    var b = bookmarkRepository.findById(bookmark.getId());
+                    if (b.isPresent()) {
+                      Bookmark bkmark = b.get();
+                      bkmark.setTopic(bookmarkTopicResponse.topic());
+                      bookmarkRepository.save(bkmark);
+                    }
+                  }));
+        });
       }
     }
   }
@@ -169,20 +167,18 @@ public class BookmarkService {
   public List<BookmarkWithTranscript> getBookmarks() {
     List<Bookmark> bookmarks = bookmarkRepository.findAll();
     return bookmarks.stream()
-        .map(
-            bookmark -> {
-              // we get the matching transcript for each bookmark
-              String durationString =
-                  DurationFormatUtils.formatDuration(
-                      bookmark.getTime() * 1000L, "HH:mm:ss.SSS", true);
-              var transcripts =
-                  episodeTranscriptRepository
-                      .findByStartTimeBeforeAndEndTimeAfterAndEpisode(
-                          durationString, durationString, bookmark.getEpisode())
-                      .stream()
-                      .collect(Collectors.groupingBy(EpisodeTranscript::getLanguage));
-              return new BookmarkWithTranscript(bookmark, transcripts);
-            })
+        .map(bookmark -> {
+          // we get the matching transcript for each bookmark
+          String durationString =
+              DurationFormatUtils.formatDuration(bookmark.getTime() * 1000L, "HH:mm:ss.SSS", true);
+          var transcripts =
+              episodeTranscriptRepository
+                  .findByStartTimeBeforeAndEndTimeAfterAndEpisode(
+                      durationString, durationString, bookmark.getEpisode())
+                  .stream()
+                  .collect(Collectors.groupingBy(EpisodeTranscript::getLanguage));
+          return new BookmarkWithTranscript(bookmark, transcripts);
+        })
         .toList();
   }
 

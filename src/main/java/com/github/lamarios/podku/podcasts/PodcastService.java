@@ -194,11 +194,10 @@ public class PodcastService {
     episodeService
         .processUnprocessedEpisodes()
         .thenRun(whisperService::processEpisodeCron)
-        .exceptionally(
-            e -> {
-              log.error("Failed to process episodes after refresh", e);
-              return null;
-            });
+        .exceptionally(e -> {
+          log.error("Failed to process episodes after refresh", e);
+          return null;
+        });
   }
 
   /**
@@ -251,15 +250,14 @@ public class PodcastService {
         () ->
             podcastRepository
                 .findById(podcastId)
-                .ifPresent(
-                    podcast -> {
-                      var result = PodcastFeedMerger.merge(podcast, fresh);
-                      log.info(
-                          "Done refreshing {}: {} new episodes, {} updated",
-                          podcast.getName(),
-                          result.added(),
-                          result.updated());
-                    }));
+                .ifPresent(podcast -> {
+                  var result = PodcastFeedMerger.merge(podcast, fresh);
+                  log.info(
+                      "Done refreshing {}: {} new episodes, {} updated",
+                      podcast.getName(),
+                      result.added(),
+                      result.updated());
+                }));
   }
 
   /**
@@ -291,11 +289,10 @@ public class PodcastService {
 
     List<Outline> outlines =
         feeds.stream()
-            .map(
-                feed ->
-                    new Outline(
-                        Map.of("type", "rss", "xmlUrl", feed.getUrl(), "title", feed.getName()),
-                        Collections.emptyList()))
+            .map(feed ->
+                new Outline(
+                    Map.of("type", "rss", "xmlUrl", feed.getUrl(), "title", feed.getName()),
+                    Collections.emptyList()))
             .toList();
 
     Body body = new Body(outlines);
@@ -380,14 +377,13 @@ public class PodcastService {
     if (!outline.getSubElements().isEmpty()) {
       outline
           .getSubElements()
-          .forEach(
-              outline1 -> {
-                try {
-                  newPodcasts.addAll(importPodcast(outline1));
-                } catch (SQLException | IOException e) {
-                  throw new RuntimeException(e);
-                }
-              });
+          .forEach(outline1 -> {
+            try {
+              newPodcasts.addAll(importPodcast(outline1));
+            } catch (SQLException | IOException e) {
+              throw new RuntimeException(e);
+            }
+          });
     }
 
     return newPodcasts;
@@ -430,19 +426,18 @@ public class PodcastService {
       List<String> episodeHashes = medias.stream().map(EpisodeUtils::mediaCacheKey).toList();
 
       try (var files = Files.list(episodeCacheFolder)) {
-        files.forEach(
-            path -> {
-              File file = path.getFileName().toFile();
-              String name = file.getName();
-              if (!episodeHashes.contains(name)) {
-                log.info("Deleting episode: {}", name);
-                try {
-                  Files.deleteIfExists(path);
-                } catch (IOException e) {
-                  log.error("Couldn't delete episode {}", name, e);
-                }
-              }
-            });
+        files.forEach(path -> {
+          File file = path.getFileName().toFile();
+          String name = file.getName();
+          if (!episodeHashes.contains(name)) {
+            log.info("Deleting episode: {}", name);
+            try {
+              Files.deleteIfExists(path);
+            } catch (IOException e) {
+              log.error("Couldn't delete episode {}", name, e);
+            }
+          }
+        });
       } catch (IOException e) {
         throw new RuntimeException(e);
       }

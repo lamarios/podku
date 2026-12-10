@@ -63,17 +63,17 @@ public interface EpisodeTranscriptRepository extends JpaRepository<EpisodeTransc
   @Query(
       value =
           """
-            SELECT et.*,
-            TS_HEADLINE(
-                'english',
-                et.content,
-                TO_TSQUERY('english', :query),
-                'StartSel=§, StopSel=§, HighlightAll=true'
-            ) AS highlighted_content
-            FROM  episode_transcripts et
-            WHERE  et.search_vector @@ TO_TSQUERY('english', :query)
-            AND et.episode_id = ANY(:episodes)
-            """,
+          SELECT et.*,
+          TS_HEADLINE(
+              'english',
+              et.content,
+              TO_TSQUERY('english', :query),
+              'StartSel=§, StopSel=§, HighlightAll=true'
+          ) AS highlighted_content
+          FROM  episode_transcripts et
+          WHERE  et.search_vector @@ TO_TSQUERY('english', :query)
+          AND et.episode_id = ANY(:episodes)
+          """,
       nativeQuery = true)
   List<Tuple> search(@Param("query") String query, @Param("episodes") UUID[] episodeIds);
 

@@ -41,11 +41,11 @@ public interface PodcastRepository extends JpaRepository<Podcast, UUID> {
   @Query(
       value =
           """
-        SELECT * FROM podcasts
-        WHERE search_vector @@ to_tsquery('english', :query)
-        ORDER BY ts_rank(search_vector, to_tsquery('english', :query)) DESC
-        LIMIT :limit
-        """,
+          SELECT * FROM podcasts
+          WHERE search_vector @@ to_tsquery('english', :query)
+          ORDER BY ts_rank(search_vector, to_tsquery('english', :query)) DESC
+          LIMIT :limit
+          """,
       nativeQuery = true)
   List<Podcast> searchPodcasts(@Param("query") String query, @Param("limit") int limit);
 

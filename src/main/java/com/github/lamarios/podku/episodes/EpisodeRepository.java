@@ -37,18 +37,18 @@ public interface EpisodeRepository extends JpaRepository<Episode, UUID> {
   @Query(
       value =
           """
-            SELECT e.*
-            FROM episodes e
-            LEFT JOIN episode_transcripts et ON et.episode_id = e.id
-            WHERE e.search_vector @@ TO_TSQUERY('english', :query)
-               OR et.search_vector @@ TO_TSQUERY('english', :query)
-            GROUP BY e.id
-            ORDER BY GREATEST(
-                TS_RANK(e.search_vector, TO_TSQUERY('english', :query)),
-                COALESCE(MAX(TS_RANK(et.search_vector, TO_TSQUERY('english', :query))), 0)
-            ) DESC
-            LIMIT :limit
-            """,
+          SELECT e.*
+          FROM episodes e
+          LEFT JOIN episode_transcripts et ON et.episode_id = e.id
+          WHERE e.search_vector @@ TO_TSQUERY('english', :query)
+             OR et.search_vector @@ TO_TSQUERY('english', :query)
+          GROUP BY e.id
+          ORDER BY GREATEST(
+              TS_RANK(e.search_vector, TO_TSQUERY('english', :query)),
+              COALESCE(MAX(TS_RANK(et.search_vector, TO_TSQUERY('english', :query))), 0)
+          ) DESC
+          LIMIT :limit
+          """,
       nativeQuery = true)
   List<Episode> search(@Param("query") String query, @Param("limit") int limit);
 

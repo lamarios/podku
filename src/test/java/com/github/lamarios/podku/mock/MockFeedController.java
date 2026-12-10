@@ -36,40 +36,40 @@ public class MockFeedController {
   public String getPodcastFeed(HttpServletRequest request) {
     String base = getBaseUrl(request);
     return """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <rss version="2.0"
-             xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
-             xmlns:podcast="https://podcastindex.org/namespace/1.0">
-          <channel>
-            <title>Mock Tech Podcast</title>
-            <link>%s/mock/podcast</link>
-            <description>A test podcast about modern software engineering</description>
-            <itunes:author>Podku Team</itunes:author>
-            <itunes:image href="%s/mock/artwork.png"/>
-            <podcast:person role="host" group="cast">Alice Smith</podcast:person>
-            <item>
-              <title>Episode 1: Getting Started with Podku</title>
-              <description>In this episode we introduce Podku architecture.</description>
-              <guid isPermaLink="false">mock-ep-1</guid>
-              <pubDate>Mon, 01 Jan 2024 12:00:00 GMT</pubDate>
-              <enclosure url="%s/mock/audio.mp3" length="4096" type="audio/mpeg"/>
-              <itunes:duration>1800</itunes:duration>
-              <podcast:chapters url="%s/mock/chapters.json" type="application/json+chapters"/>
-              <podcast:transcript url="%s/mock/transcript.vtt" type="text/vtt" language="en"/>
-              <podcast:transcript url="%s/mock/transcript.srt" type="application/x-subrip" language="fr"/>
-              <podcast:person role="guest">Bob Jones</podcast:person>
-            </item>
-            <item>
-              <title>Episode 2: Deep Dive into Transcripts</title>
-              <description>Discussing VTT and SRT parsing and full-text search.</description>
-              <guid isPermaLink="false">mock-ep-2</guid>
-              <pubDate>Sun, 31 Dec 2023 12:00:00 GMT</pubDate>
-              <enclosure url="%s/mock/audio.mp3" length="4096" type="audio/mpeg"/>
-              <itunes:duration>2400</itunes:duration>
-            </item>
-          </channel>
-        </rss>
-        """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0"
+         xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+         xmlns:podcast="https://podcastindex.org/namespace/1.0">
+      <channel>
+        <title>Mock Tech Podcast</title>
+        <link>%s/mock/podcast</link>
+        <description>A test podcast about modern software engineering</description>
+        <itunes:author>Podku Team</itunes:author>
+        <itunes:image href="%s/mock/artwork.png"/>
+        <podcast:person role="host" group="cast">Alice Smith</podcast:person>
+        <item>
+          <title>Episode 1: Getting Started with Podku</title>
+          <description>In this episode we introduce Podku architecture.</description>
+          <guid isPermaLink="false">mock-ep-1</guid>
+          <pubDate>Mon, 01 Jan 2024 12:00:00 GMT</pubDate>
+          <enclosure url="%s/mock/audio.mp3" length="4096" type="audio/mpeg"/>
+          <itunes:duration>1800</itunes:duration>
+          <podcast:chapters url="%s/mock/chapters.json" type="application/json+chapters"/>
+          <podcast:transcript url="%s/mock/transcript.vtt" type="text/vtt" language="en"/>
+          <podcast:transcript url="%s/mock/transcript.srt" type="application/x-subrip" language="fr"/>
+          <podcast:person role="guest">Bob Jones</podcast:person>
+        </item>
+        <item>
+          <title>Episode 2: Deep Dive into Transcripts</title>
+          <description>Discussing VTT and SRT parsing and full-text search.</description>
+          <guid isPermaLink="false">mock-ep-2</guid>
+          <pubDate>Sun, 31 Dec 2023 12:00:00 GMT</pubDate>
+          <enclosure url="%s/mock/audio.mp3" length="4096" type="audio/mpeg"/>
+          <itunes:duration>2400</itunes:duration>
+        </item>
+      </channel>
+    </rss>
+    """
         .formatted(base, base, base, base, base, base, base);
   }
 
@@ -77,27 +77,27 @@ public class MockFeedController {
   public String getSecondPodcastFeed(HttpServletRequest request) {
     String base = getBaseUrl(request);
     return """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <rss version="2.0"
-             xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
-             xmlns:podcast="https://podcastindex.org/namespace/1.0">
-          <channel>
-            <title>Second Mock Feed</title>
-            <link>%s/mock/podcast2</link>
-            <description>Another podcast for import testing</description>
-            <itunes:author>Jane Doe</itunes:author>
-            <itunes:image href="%s/mock/artwork.png"/>
-            <item>
-              <title>Feed 2 Episode 1</title>
-              <description>Second feed episode</description>
-              <guid isPermaLink="false">mock-feed2-ep-1</guid>
-              <pubDate>Tue, 02 Jan 2024 12:00:00 GMT</pubDate>
-              <enclosure url="%s/mock/audio.mp3" length="2048" type="audio/mpeg"/>
-              <itunes:duration>600</itunes:duration>
-            </item>
-          </channel>
-        </rss>
-        """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0"
+         xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+         xmlns:podcast="https://podcastindex.org/namespace/1.0">
+      <channel>
+        <title>Second Mock Feed</title>
+        <link>%s/mock/podcast2</link>
+        <description>Another podcast for import testing</description>
+        <itunes:author>Jane Doe</itunes:author>
+        <itunes:image href="%s/mock/artwork.png"/>
+        <item>
+          <title>Feed 2 Episode 1</title>
+          <description>Second feed episode</description>
+          <guid isPermaLink="false">mock-feed2-ep-1</guid>
+          <pubDate>Tue, 02 Jan 2024 12:00:00 GMT</pubDate>
+          <enclosure url="%s/mock/audio.mp3" length="2048" type="audio/mpeg"/>
+          <itunes:duration>600</itunes:duration>
+        </item>
+      </channel>
+    </rss>
+    """
         .formatted(base, base, base);
   }
 
@@ -105,61 +105,61 @@ public class MockFeedController {
   public String getChapters(HttpServletRequest request) {
     String base = getBaseUrl(request);
     return """
+    {
+      "version": "1.2.0",
+      "chapters": [
         {
-          "version": "1.2.0",
-          "chapters": [
-            {
-              "startTime": 0.0,
-              "title": "Introduction",
-              "img": "%s/mock/artwork.png",
-              "toc": true,
-              "endTime": 300.0
-            },
-            {
-              "startTime": 300.0,
-              "title": "Architecture Overview",
-              "toc": true,
-              "endTime": 900.0
-            },
-            {
-              "startTime": 900.0,
-              "title": "Conclusion",
-              "toc": true,
-              "endTime": 1800.0
-            }
-          ]
+          "startTime": 0.0,
+          "title": "Introduction",
+          "img": "%s/mock/artwork.png",
+          "toc": true,
+          "endTime": 300.0
+        },
+        {
+          "startTime": 300.0,
+          "title": "Architecture Overview",
+          "toc": true,
+          "endTime": 900.0
+        },
+        {
+          "startTime": 900.0,
+          "title": "Conclusion",
+          "toc": true,
+          "endTime": 1800.0
         }
-        """
+      ]
+    }
+    """
         .formatted(base);
   }
 
   @GetMapping(value = "/transcript.vtt", produces = "text/vtt")
   public String getVttTranscript() {
     return """
-        WEBVTT
+    WEBVTT
 
-        00:00:00.000 --> 00:00:15.000
-        <v Alice Smith> Welcome everyone to the Podku mock podcast episode one.
+    00:00:00.000 --> 00:00:15.000
+    <v Alice Smith> Welcome everyone to the Podku mock podcast episode one.
 
-        00:00:15.500 --> 00:00:30.000
-        <v Bob Jones> Thanks for having me Alice, happy to be here discussing audio streaming.
+    00:00:15.500 --> 00:00:30.000
+    <v Bob Jones> Thanks for having me Alice, happy to be here discussing audio streaming.
 
-        00:00:30.500 --> 00:00:45.000
-        <v Alice Smith> Let us dive into bookmarks and full-text search capabilities.
-        """;
+    00:00:30.500 --> 00:00:45.000
+    <v Alice Smith> Let us dive into bookmarks and full-text search capabilities.
+    """;
   }
 
   @GetMapping(value = "/transcript.srt", produces = "text/plain")
   public String getSrtTranscript() {
     return """
-        1
-        00:00:00,000 --> 00:00:15,000
-        <v Alice Smith> Bienvenue au podcast Podku en francais.
+    1
+    00:00:00,000 --> 00:00:15,000
+    <v Alice Smith> Bienvenue au podcast Podku en francais.
 
-        2
-        00:00:15,500 --> 00:00:30,000
-        <v Bob Jones> Merci Alice, ravi d'etre ici avec toi.
-        """;
+    2
+    00:00:15,500 --> 00:00:30,000
+    <v Bob Jones> Merci Alice, ravi d'etre ici avec toi.
+    """;
   }
 
   @GetMapping(value = "/audio.mp3", produces = "audio/mpeg")

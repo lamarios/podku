@@ -10,7 +10,6 @@ import com.openai.models.ReasoningEffort;
 import com.openai.models.chat.completions.ChatCompletionChunk;
 import com.openai.models.chat.completions.ChatCompletionCreateParams;
 import com.openai.models.chat.completions.StructuredChatCompletionCreateParams;
-import com.openai.models.models.Model;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,8 +51,8 @@ public class OpenaiServiceImpl implements OpenaiService {
 
       var models = getClient().models().list();
       List<String> modelList = new ArrayList<>();
-      while (models.hasNextPage() || !models.data().isEmpty()) {
-        modelList.addAll(models.data().stream().map(Model::id).toList());
+      while (models.hasNextPage() || !models.items().isEmpty()) {
+        modelList.addAll(models.items().stream().flatMap(m -> m.id().stream()).toList());
         if (models.hasNextPage()) {
           models = models.nextPage();
         } else {
@@ -135,15 +134,15 @@ public class OpenaiServiceImpl implements OpenaiService {
     var start = System.currentTimeMillis();
     String prompt =
         """
-                this a snippet of transcript of a podcast:
+        this a snippet of transcript of a podcast:
 
-                %s
+        %s
 
-                the user bookmarked the line:
-                %s
+        the user bookmarked the line:
+        %s
 
-                Can you find what is the topic of the conversation that the user bookmarked. Your answer will just contain the topic.
-                """
+        Can you find what is the topic of the conversation that the user bookmarked. Your answer will just contain the topic.
+        """
             .formatted(
                 surroundingTranscript.stream()
                     .map(t -> t.getStartTime() + ": " + t.getContent())
@@ -159,17 +158,16 @@ public class OpenaiServiceImpl implements OpenaiService {
             .build();
 
     List<BookmarkTopicResponse> analysis =
-        getClient().chat().completions().create(params).choices().stream()
-            .flatMap(choice -> choice.message().content().stream())
+        getClient().chat().completions().create(params).choices().orElse(List.of()).stream()
+            .flatMap(choice -> choice.message().flatMap(m -> m.content()).stream())
             .toList();
 
     Optional<BookmarkTopicResponse> first = analysis.stream().findFirst();
-    first.ifPresent(
-        openAiFeedResponse ->
-            logger.info(
-                "Topic found: {}\nProcessing time: {}",
-                openAiFeedResponse.topic(),
-                (System.currentTimeMillis() - start) / 1000));
+    first.ifPresent(openAiFeedResponse ->
+        logger.info(
+            "Topic found: {}\nProcessing time: {}",
+            openAiFeedResponse.topic(),
+            (System.currentTimeMillis() - start) / 1000));
     return first;
   }
 
@@ -187,11 +185,11 @@ public class OpenaiServiceImpl implements OpenaiService {
 
     String prompt =
         """
-            Here is the transcript from the past 5 minutes of a podcast, you will write a quick summary of the discussion so the user can remember what was it about. Your answer will only contain the summary and nothing else.
+        Here is the transcript from the past 5 minutes of a podcast, you will write a quick summary of the discussion so the user can remember what was it about. Your answer will only contain the summary and nothing else.
 
-            The transcript:
-            %s
-            """
+        The transcript:
+        %s
+        """
             .formatted(
                 transcripts.stream()
                     .map(EpisodeTranscript::getContent)
@@ -204,25 +202,27 @@ public class OpenaiServiceImpl implements OpenaiService {
             .reasoningEffort(ReasoningEffort.NONE)
             .build();
 
-    return Flux.create(
-        sink -> {
-          AsyncStreamResponse<ChatCompletionChunk> response =
-              getAsyncClient().chat().completions().createStreaming(params);
+    return Flux.create(sink -> {
+      AsyncStreamResponse<ChatCompletionChunk> response =
+          getAsyncClient().chat().completions().createStreaming(params);
 
-          response.subscribe(
-              new AsyncStreamResponse.Handler<ChatCompletionChunk>() {
-                @Override
-                public void onNext(ChatCompletionChunk chunk) {
-                  chunk.choices().forEach(c -> c.delta().content().ifPresent(sink::next));
-                }
+      response.subscribe(
+          new AsyncStreamResponse.Handler<ChatCompletionChunk>() {
+            @Override
+            public void onNext(ChatCompletionChunk chunk) {
+              chunk
+                  .choices()
+                  .orElse(List.of())
+                  .forEach(c -> c.delta().flatMap(d -> d.content()).ifPresent(sink::next));
+            }
 
-                @Override
-                public void onComplete(Optional<Throwable> error) {
-                  error.ifPresentOrElse(sink::error, sink::complete);
-                }
-              });
+            @Override
+            public void onComplete(Optional<Throwable> error) {
+              error.ifPresentOrElse(sink::error, sink::complete);
+            }
+          });
 
-          sink.onDispose(response::close);
-        });
+      sink.onDispose(response::close);
+    });
   }
 }

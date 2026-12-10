@@ -10,8 +10,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SuppressWarnings("SpringBootApplicationProperties")
 @SpringBootTest(
@@ -23,7 +23,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
 public abstract class TestContainerTest {
-  private static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:18");
+  private static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18");
 
   static {
     System.setProperty("SALT", "somesalktfsdfasfsdfdsfsd");

@@ -79,16 +79,15 @@ public class PodcastRefreshTest extends TestContainerTest {
         true,
         () ->
             podcastRepository.findById(id).orElseThrow().getEpisodes().stream()
-                .map(
-                    e ->
-                        new Stored(
-                            e.getTitle(),
-                            e.getGuid(),
-                            e.isProcessed(),
-                            e.getProgress(),
-                            e.getFiles().stream().map(EpisodeFile::getId).toList(),
-                            e.getFiles().stream().map(EpisodeFile::getUrl).toList(),
-                            e.getPeople().stream().map(EpisodePerson::getName).toList()))
+                .map(e ->
+                    new Stored(
+                        e.getTitle(),
+                        e.getGuid(),
+                        e.isProcessed(),
+                        e.getProgress(),
+                        e.getFiles().stream().map(EpisodeFile::getId).toList(),
+                        e.getFiles().stream().map(EpisodeFile::getUrl).toList(),
+                        e.getPeople().stream().map(EpisodePerson::getName).toList()))
                 .sorted(Comparator.comparing(Stored::title))
                 .toList());
   }
