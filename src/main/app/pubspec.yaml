@@ -27,7 +27,8 @@ dependencies:
   anchored_list: 0.3.1
   audio_service: 0.18.19
   back_button_interceptor: 8.0.7
-  background_downloader: 9.7.1
+  # 9.6.8+ imports dart:ffi unconditionally, which breaks the web (wasm) build
+  background_downloader: 9.6.7
   cached_network_image: 4.1.1
   crypto: 3.0.8
   cupertino_icons: ^1.0.5
