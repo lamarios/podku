@@ -119,13 +119,12 @@ public class UrlController {
         HttpRequest.Builder upstreamBuilder = HttpRequest.newBuilder(URI.create(audioUrl)).GET();
 
         Collections.list(request.getHeaderNames())
-            .forEach(
-                name -> {
-                  System.out.println(name + ": " + request.getHeader(name));
-                  if (FORWARDABLE_REQUEST_HEADERS.contains(name.toLowerCase())) {
-                    upstreamBuilder.header(name, request.getHeader(name));
-                  }
-                });
+            .forEach(name -> {
+              System.out.println(name + ": " + request.getHeader(name));
+              if (FORWARDABLE_REQUEST_HEADERS.contains(name.toLowerCase())) {
+                upstreamBuilder.header(name, request.getHeader(name));
+              }
+            });
 
         long start = System.currentTimeMillis();
         log.info("Starting upstream request to {}", audioUrl);
@@ -146,12 +145,11 @@ public class UrlController {
         upstreamResponse
             .headers()
             .map()
-            .forEach(
-                (key, values) -> {
-                  if (FORWARDABLE_RESPONSE_HEADERS.contains(key.toLowerCase())) {
-                    outgoingHeaders.addAll(key, values);
-                  }
-                });
+            .forEach((key, values) -> {
+              if (FORWARDABLE_RESPONSE_HEADERS.contains(key.toLowerCase())) {
+                outgoingHeaders.addAll(key, values);
+              }
+            });
 
         StreamingResponseBody body =
             outputStream -> {

@@ -49,15 +49,15 @@ public class RecommendationServiceTest extends TestContainerTest {
               .formatted(items[i], items[i], title.replaceAll("\\W", ""), i, i + 1, i));
     }
     return """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <rss version="2.0">
-          <channel>
-            <title>%s</title>
-            <description>%s</description>
-            %s
-          </channel>
-        </rss>
-        """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0">
+      <channel>
+        <title>%s</title>
+        <description>%s</description>
+        %s
+      </channel>
+    </rss>
+    """
         .formatted(title, description, sb);
   }
 
@@ -103,16 +103,15 @@ public class RecommendationServiceTest extends TestContainerTest {
         feed("Kitchen Talk", "Recipes and cooking tips", "Sourdough bread", "Pasta sauce"));
 
     when(itunesPodcastSearch.searchWithoutColors(anyString(), anyString(), anyInt()))
-        .thenAnswer(
-            _ ->
-                new ArrayList<>(
-                    List.of(
-                        result("Kitchen Talk", "cooking"),
-                        result("Ops Life", "devops"),
-                        result("Containers Today", "k8s"),
-                        result("Dead Feed", "missing"),
-                        // the podcast itself is never recommended
-                        result("Cloud Native Weekly", "source"))));
+        .thenAnswer(_ ->
+            new ArrayList<>(
+                List.of(
+                    result("Kitchen Talk", "cooking"),
+                    result("Ops Life", "devops"),
+                    result("Containers Today", "k8s"),
+                    result("Dead Feed", "missing"),
+                    // the podcast itself is never recommended
+                    result("Cloud Native Weekly", "source"))));
     when(itunesPodcastSearch.withColors(any())).thenAnswer(inv -> inv.getArgument(0));
 
     List<SearchResult> recommendations =
@@ -162,11 +161,10 @@ public class RecommendationServiceTest extends TestContainerTest {
     business.setGenres(List.of("Business", "Podcasts"));
 
     when(itunesPodcastSearch.searchWithoutColors(anyString(), anyString(), anyInt()))
-        .thenAnswer(
-            inv ->
-                inv.getArgument(0).equals("Cloud Native Weekly")
-                    ? new ArrayList<>(List.of(source))
-                    : new ArrayList<>(List.of(business, tech)));
+        .thenAnswer(inv ->
+            inv.getArgument(0).equals("Cloud Native Weekly")
+                ? new ArrayList<>(List.of(source))
+                : new ArrayList<>(List.of(business, tech)));
     when(itunesPodcastSearch.withColors(any())).thenAnswer(inv -> inv.getArgument(0));
 
     assertEquals(

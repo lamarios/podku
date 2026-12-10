@@ -95,14 +95,13 @@ public class ItunesPodcastSearch {
    */
   public List<SearchResult> withColors(List<SearchResult> results) {
     return results.parallelStream()
-        .peek(
-            r -> {
-              try {
-                r.setColor(VibrantColorExtractor.extractVibrantColorHex(r.getArtworkUrl()));
-              } catch (Exception e) {
-                log.error("Could not get image color", e);
-              }
-            })
+        .peek(r -> {
+          try {
+            r.setColor(VibrantColorExtractor.extractVibrantColorHex(r.getArtworkUrl()));
+          } catch (Exception e) {
+            log.error("Could not get image color", e);
+          }
+        })
         .collect(Collectors.toList());
   }
 

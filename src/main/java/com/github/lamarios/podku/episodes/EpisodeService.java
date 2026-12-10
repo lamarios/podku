@@ -108,28 +108,26 @@ public class EpisodeService {
    */
   private CompletableFuture<Void> processEpisodesInBackground(Supplier<List<UUID>> episodeIds) {
     CompletableFuture<Void> future = new CompletableFuture<>();
-    BackgroundTasks.submitBackgroundTask(
-        () -> {
+    BackgroundTasks.submitBackgroundTask(() -> {
+      try {
+        List<UUID> ids = TransactionHelper.doInNewTransaction(transactionManager, true, episodeIds);
+        for (UUID id : ids) {
           try {
-            List<UUID> ids =
-                TransactionHelper.doInNewTransaction(transactionManager, true, episodeIds);
-            for (UUID id : ids) {
-              try {
-                TransactionHelper.doInNewTransaction(
-                    transactionManager,
-                    false,
-                    () -> episodeRepository.findById(id).ifPresent(this::processEpisode));
-              } catch (Exception e) {
-                // the stack trace is already logged by TransactionHelper
-                log.error("Failed to process episode {}: {}", id, e.toString());
-              }
-            }
+            TransactionHelper.doInNewTransaction(
+                transactionManager,
+                false,
+                () -> episodeRepository.findById(id).ifPresent(this::processEpisode));
           } catch (Exception e) {
-            log.error("Failed to process episodes", e);
-          } finally {
-            future.complete(null);
+            // the stack trace is already logged by TransactionHelper
+            log.error("Failed to process episode {}: {}", id, e.toString());
           }
-        });
+        }
+      } catch (Exception e) {
+        log.error("Failed to process episodes", e);
+      } finally {
+        future.complete(null);
+      }
+    });
 
     return future;
   }
@@ -182,19 +180,18 @@ public class EpisodeService {
     List<EpisodeFile> transcriptFiles =
         episode.getFiles().stream()
             .filter(f -> f.getType() == EpisodeFileType.transcript)
-            .sorted(
-                (a, b) -> {
-                  if (a.getMime().equalsIgnoreCase(b.getMime())) {
-                    return 0;
-                  }
-                  if (a.getMime().equalsIgnoreCase(TEXT_VTT)) {
-                    return -1;
-                  }
-                  if (b.getMime().equalsIgnoreCase(TEXT_VTT)) {
-                    return 1;
-                  }
-                  return 0;
-                })
+            .sorted((a, b) -> {
+              if (a.getMime().equalsIgnoreCase(b.getMime())) {
+                return 0;
+              }
+              if (a.getMime().equalsIgnoreCase(TEXT_VTT)) {
+                return -1;
+              }
+              if (b.getMime().equalsIgnoreCase(TEXT_VTT)) {
+                return 1;
+              }
+              return 0;
+            })
             .toList();
 
     for (EpisodeFile f : transcriptFiles) {
@@ -374,35 +371,33 @@ public class EpisodeService {
     if (!episodeIds.isEmpty()) {
       var mapped =
           episodeTranscriptRepository.search(tsQuery, episodeIds.toArray(new UUID[0])).stream()
-              .map(
-                  t -> {
-                    EpisodeTranscript transcript = new EpisodeTranscript();
-                    transcript.setId((UUID) t.get("id"));
-                    if (t.get("content") != null) {
-                      transcript.setContent((String) t.get("content"));
-                    }
-                    if (t.get("start_time") != null) {
-                      transcript.setStartTime((String) t.get("start_time"));
-                    }
+              .map(t -> {
+                EpisodeTranscript transcript = new EpisodeTranscript();
+                transcript.setId((UUID) t.get("id"));
+                if (t.get("content") != null) {
+                  transcript.setContent((String) t.get("content"));
+                }
+                if (t.get("start_time") != null) {
+                  transcript.setStartTime((String) t.get("start_time"));
+                }
 
-                    if (t.get("end_time") != null) {
-                      transcript.setEndTime((String) t.get("end_time"));
-                    }
+                if (t.get("end_time") != null) {
+                  transcript.setEndTime((String) t.get("end_time"));
+                }
 
-                    if (t.get("speaker") != null) transcript.setSpeaker((String) t.get("speaker"));
-                    if (t.get("content") != null) transcript.setContent((String) t.get("content"));
-                    if (t.get("language") != null)
-                      transcript.setLanguage((String) t.get("language"));
-                    if (t.get("episode_id") != null) {
-                      Episode episode = new Episode();
-                      episode.setId((UUID) t.get("episode_id"));
-                      transcript.setEpisode(episode);
-                    }
-                    if (t.get("highlighted_content") != null)
-                      transcript.setHighlightedContent((String) t.get("highlighted_content"));
+                if (t.get("speaker") != null) transcript.setSpeaker((String) t.get("speaker"));
+                if (t.get("content") != null) transcript.setContent((String) t.get("content"));
+                if (t.get("language") != null) transcript.setLanguage((String) t.get("language"));
+                if (t.get("episode_id") != null) {
+                  Episode episode = new Episode();
+                  episode.setId((UUID) t.get("episode_id"));
+                  transcript.setEpisode(episode);
+                }
+                if (t.get("highlighted_content") != null)
+                  transcript.setHighlightedContent((String) t.get("highlighted_content"));
 
-                    return transcript;
-                  })
+                return transcript;
+              })
               .collect(Collectors.groupingBy(t -> t.getEpisode().getId().toString()));
       /*
                           .stream()
@@ -412,11 +407,10 @@ public class EpisodeService {
                                   .getId().toString()));
       */
       return searchResult.stream()
-          .map(
-              episode ->
-                  new EpisodeSearchResult(
-                      episode,
-                      mapped.getOrDefault(episode.getId().toString(), Collections.emptyList())))
+          .map(episode ->
+              new EpisodeSearchResult(
+                  episode,
+                  mapped.getOrDefault(episode.getId().toString(), Collections.emptyList())))
           .toList();
       //            return searchResult.stream().map(episode -> new EpisodeSearchResult(episode,
       // Collections.emptyList())).toList();
@@ -435,22 +429,19 @@ public class EpisodeService {
    */
   @Transactional
   public boolean updateProgresses(Map<String, OfflineProgress> progresses) {
-    progresses.forEach(
-        (episodeId, offlineProgress) ->
-            episodeRepository
-                .findById(UUID.fromString(episodeId))
-                // compare with the last progress change, time updated also moves on feed refresh
-                // and processing which would make us drop offline progress
-                .filter(
-                    e ->
-                        e.getProgressUpdated() == null
-                            || e.getProgressUpdated() < offlineProgress.getTimeOfProgress())
-                .ifPresent(
-                    e -> {
-                      e.setProgress(offlineProgress.getProgress());
-                      e.setProgressUpdated(offlineProgress.getTimeOfProgress());
-                      episodeRepository.save(e);
-                    }));
+    progresses.forEach((episodeId, offlineProgress) ->
+        episodeRepository
+            .findById(UUID.fromString(episodeId))
+            // compare with the last progress change, time updated also moves on feed refresh
+            // and processing which would make us drop offline progress
+            .filter(e ->
+                e.getProgressUpdated() == null
+                    || e.getProgressUpdated() < offlineProgress.getTimeOfProgress())
+            .ifPresent(e -> {
+              e.setProgress(offlineProgress.getProgress());
+              e.setProgressUpdated(offlineProgress.getTimeOfProgress());
+              episodeRepository.save(e);
+            }));
     return true;
   }
 }

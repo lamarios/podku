@@ -20,16 +20,16 @@ public final class MockFeeds {
       sb.append(item.toXml());
     }
     return """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <rss version="2.0"
-             xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
-             xmlns:podcast="https://podcastindex.org/namespace/1.0">
-          <channel>
-            <title>%s</title>
-            %s
-          </channel>
-        </rss>
-        """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0"
+         xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+         xmlns:podcast="https://podcastindex.org/namespace/1.0">
+      <channel>
+        <title>%s</title>
+        %s
+      </channel>
+    </rss>
+    """
         .formatted(title, sb);
   }
 
@@ -128,15 +128,15 @@ public final class MockFeeds {
 
     private String toXml() {
       return """
-          <item>
-            <title>%s</title>
-            %s
-            <pubDate>Mon, 01 Jan 2024 12:00:00 GMT</pubDate>
-            <enclosure url="%s" length="1" type="audio/mpeg"/>
-            %s
-            %s
-          </item>
-          """
+      <item>
+        <title>%s</title>
+        %s
+        <pubDate>Mon, 01 Jan 2024 12:00:00 GMT</pubDate>
+        <enclosure url="%s" length="1" type="audio/mpeg"/>
+        %s
+        %s
+      </item>
+      """
           .formatted(
               title,
               guid == null ? "" : "<guid>" + guid + "</guid>",

@@ -102,14 +102,13 @@ public class WebSocketSessionManager {
 
     sessions
         .keySet()
-        .forEach(
-            s -> {
-              try {
-                sendMessage(s, objectMapper.writeValueAsString(textMessage));
-              } catch (JsonProcessingException e) {
-                log.error("Couldn't serialize object", e);
-              }
-            });
+        .forEach(s -> {
+          try {
+            sendMessage(s, objectMapper.writeValueAsString(textMessage));
+          } catch (JsonProcessingException e) {
+            log.error("Couldn't serialize object", e);
+          }
+        });
   }
 
   /**
@@ -339,14 +338,13 @@ public class WebSocketSessionManager {
    */
   private void handleRemoteCommand(WebSocketMessage<?> remoteCommand) {
     getCurrentPlayer()
-        .ifPresent(
-            s -> {
-              try {
-                sendMessage(s, new TextMessage(objectMapper.writeValueAsString(remoteCommand)));
-              } catch (IOException e) {
-                throw new RuntimeException(e);
-              }
-            });
+        .ifPresent(s -> {
+          try {
+            sendMessage(s, new TextMessage(objectMapper.writeValueAsString(remoteCommand)));
+          } catch (IOException e) {
+            throw new RuntimeException(e);
+          }
+        });
   }
 
   /**
@@ -481,16 +479,15 @@ public class WebSocketSessionManager {
           () ->
               episodeRepository
                   .findById(newPlayerStatus.episode().getId())
-                  .ifPresent(
-                      episode -> {
-                        log.info(
-                            "Saving progress for episode {} position: {}s",
-                            episode.getTitle(),
-                            newPlayerStatus.position());
-                        episode.setProgress(newPlayerStatus.position());
-                        episode.setProgressUpdated(System.currentTimeMillis());
-                        episodeRepository.save(episode);
-                      }));
+                  .ifPresent(episode -> {
+                    log.info(
+                        "Saving progress for episode {} position: {}s",
+                        episode.getTitle(),
+                        newPlayerStatus.position());
+                    episode.setProgress(newPlayerStatus.position());
+                    episode.setProgressUpdated(System.currentTimeMillis());
+                    episodeRepository.save(episode);
+                  }));
     }
 
     if (broadcastClients) {

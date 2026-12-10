@@ -284,10 +284,8 @@ public class RecommendationService {
 
     List<CompletableFuture<Optional<Scored>>> scoring =
         candidates.stream()
-            .map(
-                c ->
-                    CompletableFuture.supplyAsync(
-                        () -> score(c, sourceVector, primaryGenre), EXECUTOR))
+            .map(c ->
+                CompletableFuture.supplyAsync(() -> score(c, sourceVector, primaryGenre), EXECUTOR))
             .toList();
 
     List<Scored> ranked =
@@ -391,11 +389,10 @@ public class RecommendationService {
     return results.stream()
         .filter(r -> normalizeUrl(r.getFeedUrl()).equals(feedUrl))
         .findFirst()
-        .or(
-            () ->
-                results.stream()
-                    .filter(r -> podcast.getName().equalsIgnoreCase(r.getCollectionName()))
-                    .findFirst());
+        .or(() ->
+            results.stream()
+                .filter(r -> podcast.getName().equalsIgnoreCase(r.getCollectionName()))
+                .findFirst());
   }
 
   /**
@@ -437,19 +434,18 @@ public class RecommendationService {
     }
     itunesEntry
         .flatMap(RecommendationService::genreId)
-        .ifPresent(
-            genreId -> {
-              sourceNames.add(CHART_SOURCE);
-              sources.add(
-                  CompletableFuture.supplyAsync(
-                      () ->
-                          safely(
-                              () ->
-                                  itunes.lookupByIds(
-                                      itunes.topPodcastIds(genreId, COUNTRY, CHART_SIZE)),
-                              "iTunes top podcasts of genre " + genreId),
-                      EXECUTOR));
-            });
+        .ifPresent(genreId -> {
+          sourceNames.add(CHART_SOURCE);
+          sources.add(
+              CompletableFuture.supplyAsync(
+                  () ->
+                      safely(
+                          () ->
+                              itunes.lookupByIds(
+                                  itunes.topPodcastIds(genreId, COUNTRY, CHART_SIZE)),
+                          "iTunes top podcasts of genre " + genreId),
+                  EXECUTOR));
+        });
 
     Set<String> excluded = new HashSet<>();
     excluded.add(normalizeUrl(podcast.getUrl()));

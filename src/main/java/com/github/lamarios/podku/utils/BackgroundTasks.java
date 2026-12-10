@@ -24,15 +24,14 @@ public class BackgroundTasks {
   public static Future<?> submitBackgroundTask(Runnable task) {
     var inFlight = IN_FLIGHT.incrementAndGet();
     logger.info("Submitting background tasks, in flight: {}", inFlight);
-    return BACKGROUND_TASKS.submit(
-        () -> {
-          try {
-            task.run();
-          } finally {
-            var inFlightAfter = IN_FLIGHT.decrementAndGet();
-            logger.info("Done with task, {} remaining", inFlightAfter);
-          }
-        });
+    return BACKGROUND_TASKS.submit(() -> {
+      try {
+        task.run();
+      } finally {
+        var inFlightAfter = IN_FLIGHT.decrementAndGet();
+        logger.info("Done with task, {} remaining", inFlightAfter);
+      }
+    });
   }
 
   /**

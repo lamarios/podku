@@ -22,7 +22,7 @@ dependencies:
   path: ^1.9.0
   podku_shared:
     path: ../../../podku_shared
-  uuid: 4.6.0
+  uuid: 4.7.0
 
 dev_dependencies:
   lints: ^6.0.0

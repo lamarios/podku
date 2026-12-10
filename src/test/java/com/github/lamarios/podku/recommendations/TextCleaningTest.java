@@ -33,13 +33,12 @@ public class TextCleaningTest {
   public void testDiversifyCapsKeywordSources() {
     List<RecommendationService.Scored> ranked =
         Stream.of("tesla", "tesla", "tesla", "", "", "", "nvidia")
-            .map(
-                source -> {
-                  SearchResult result = new SearchResult();
-                  result.setCollectionName(source + "-" + Math.random());
-                  return new RecommendationService.Scored(
-                      new RecommendationService.Candidate(result, source), 1);
-                })
+            .map(source -> {
+              SearchResult result = new SearchResult();
+              result.setCollectionName(source + "-" + Math.random());
+              return new RecommendationService.Scored(
+                  new RecommendationService.Candidate(result, source), 1);
+            })
             .toList();
 
     List<String> sources =
