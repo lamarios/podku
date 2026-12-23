@@ -10,6 +10,7 @@ import com.openai.models.ReasoningEffort;
 import com.openai.models.chat.completions.ChatCompletionChunk;
 import com.openai.models.chat.completions.ChatCompletionCreateParams;
 import com.openai.models.chat.completions.StructuredChatCompletionCreateParams;
+import com.openai.models.chat.completions.StructuredChatCompletionMessage;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -159,7 +160,8 @@ public class OpenaiServiceImpl implements OpenaiService {
 
     List<BookmarkTopicResponse> analysis =
         getClient().chat().completions().create(params).choices().orElse(List.of()).stream()
-            .flatMap(choice -> choice.message().flatMap(m -> m.content()).stream())
+            .flatMap(choice ->
+                choice.message().flatMap(StructuredChatCompletionMessage::content).stream())
             .toList();
 
     Optional<BookmarkTopicResponse> first = analysis.stream().findFirst();
@@ -186,6 +188,7 @@ public class OpenaiServiceImpl implements OpenaiService {
     String prompt =
         """
         Here is the transcript from the past 5 minutes of a podcast, you will write a quick summary of the discussion so the user can remember what was it about. Your answer will only contain the summary and nothing else.
+        Write it in plain text: it is displayed as is, so do not use any markdown or other formatting (no asterisks, underscores, headings, bullet points or bold/italic), only regular sentences and paragraphs.
 
         The transcript:
         %s
@@ -213,7 +216,10 @@ public class OpenaiServiceImpl implements OpenaiService {
               chunk
                   .choices()
                   .orElse(List.of())
-                  .forEach(c -> c.delta().flatMap(d -> d.content()).ifPresent(sink::next));
+                  .forEach(c ->
+                      c.delta()
+                          .flatMap(ChatCompletionChunk.Choice.Delta::content)
+                          .ifPresent(sink::next));
             }
 
             @Override

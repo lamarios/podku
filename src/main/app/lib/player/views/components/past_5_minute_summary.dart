@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,23 @@ import 'package:podku/utils/models/breakpoint.dart';
 import 'package:podku/utils/views/components/fade_in_text.dart';
 
 final _log = Logger('Past5MinutesSummary');
+
+/// Turns SSE lines into the data of each event, following the spec: the single space after `data:` is a
+/// separator, not content (the server writes `data: <token>`, so keeping it adds a space before every token), and
+/// an event whose data spans several `data:` lines (a token containing a newline) is joined back with `\n`.
+final _sseData = StreamTransformer<String, String>.fromBind((lines) async* {
+  final data = <String>[];
+  await for (final line in lines) {
+    if (line.isEmpty) {
+      if (data.isNotEmpty) yield data.join('\n');
+      data.clear();
+    } else if (line.startsWith('data:')) {
+      final value = line.substring(5);
+      data.add(value.startsWith(' ') ? value.substring(1) : value);
+    }
+  }
+  if (data.isNotEmpty) yield data.join('\n');
+});
 
 class Past5MinuteSummary extends StatelessWidget {
   final String episodeId;
@@ -41,11 +59,7 @@ class Past5MinuteSummary extends StatelessWidget {
 
       final buffer = StringBuffer();
       await for (final token
-          in response.stream
-              .transform(utf8.decoder)
-              .transform(const LineSplitter())
-              .where((line) => line.startsWith('data:'))
-              .map((line) => line.substring(5))) {
+          in response.stream.transform(utf8.decoder).transform(const LineSplitter()).transform(_sseData)) {
         buffer.write(token);
         yield buffer.toString();
       }
