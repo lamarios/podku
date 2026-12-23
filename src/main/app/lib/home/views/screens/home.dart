@@ -60,6 +60,9 @@ class HomeScreen extends StatelessWidget {
       child: Builder(
         builder: (originalContext) {
           return Scaffold(
+            // the body has no text field to keep visible, and resizing for the keyboard (e.g. still closing after the
+            // server setup screen) would lift the floating navigation bar to the middle of the screen
+            resizeToAvoidBottomInset: false,
             // tablet / desktop have no app bar, the logo, search, downloads and logout live in the navigation rail
             appBar: isMobile
                 ? M3EAppBar.search(
