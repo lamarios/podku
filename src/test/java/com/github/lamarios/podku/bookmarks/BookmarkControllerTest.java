@@ -113,4 +113,28 @@ public class BookmarkControllerTest extends TestContainerTest {
     assertTrue(bookmarkController.get().isEmpty());
     assertNull(bookmarkController.get(bookmarkId));
   }
+
+  @Test
+  public void testBookmarksAreListedOldestFirst() {
+    for (long time : new long[] {300L, 100L, 200L}) {
+      Bookmark bookmark = new Bookmark();
+      bookmark.setEpisode(episode);
+      bookmark.setTime(time);
+      bookmarkController.saveBookmark(bookmark);
+    }
+
+    List<BookmarkWithTranscript> list = bookmarkController.get();
+    assertEquals(
+        List.of(300L, 100L, 200L), list.stream().map(b -> b.bookmark().getTime()).toList());
+
+    // updating a bookmark (as the AI topic does) must not move it, nor reset its creation time
+    Bookmark first = list.get(0).bookmark();
+    first.setTopic("A topic");
+    bookmarkController.saveBookmark(first);
+
+    list = bookmarkController.get();
+    assertEquals(
+        List.of(300L, 100L, 200L), list.stream().map(b -> b.bookmark().getTime()).toList());
+    assertEquals("A topic", list.get(0).bookmark().getTopic());
+  }
 }

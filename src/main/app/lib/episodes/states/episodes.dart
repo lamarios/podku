@@ -7,6 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:openapi/openapi.dart';
 import 'package:podku/main.dart';
+import 'package:podku/utils/models/app_action.dart';
 import 'package:podku/server/states/server.dart';
 import 'package:podku/utils.dart';
 import 'package:podku/utils/models/with_error.dart';
@@ -39,9 +40,14 @@ enum EpisodeThresholds {
 class EpisodesCubit extends Cubit<EpisodesState> {
   late final StreamSubscription<InternetConnectionStatus>? connectionSub;
   final ScrollController scrollController = ScrollController();
+  StreamSubscription<AppAction>? _actionSub;
 
   EpisodesCubit(super.initialState) {
     getEpisodes();
+    // a podcast was subscribed to or unsubscribed from
+    _actionSub = actionStream.stream
+        .where((event) => event == .refreshEpisodes)
+        .listen((_) => getEpisodes(refresh: true));
 
     connectionSub = getIt.get<ServerCubit>().stream.map((event) => event.status).listen(onConnectionStatusChange);
 
@@ -51,6 +57,7 @@ class EpisodesCubit extends Cubit<EpisodesState> {
   @override
   Future<void> close() async {
     scrollController.dispose();
+    _actionSub?.cancel();
     super.close();
   }
 

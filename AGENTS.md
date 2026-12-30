@@ -13,6 +13,7 @@ most commonly trip people up.
 - [Backend (Java / Spring Boot)](#backendjava--spring-boot)
 - [Frontend App (Flutter / Dart)](#frontend-appflutter--dart)
 - [podkunnect (Dart CLI node)](#podkunnectdart-cli-node)
+- [Automated UI Tests (Fanny)](#automated-ui-tests-fanny)
 - [Shared Code & Generated Client](#shared-code--generated-client)
 - [Configuration & Environment Variables](#configuration--environment-variables)
 - [Conventions](#conventions)
@@ -128,6 +129,23 @@ docker compose up -d        # postgres on localhost:8090, db "podku"
 - A command-line node that connects to a Podku server for remote playback; uses `media_kit` + mpv for audio.
 - Built with `dart compile exe` (see its `Makefile`) or via the nix flake (`nix build .#default`). The flake also defines a user systemd service module (`services.podkunnect`).
 - Depends on `podku_shared` and `podku_client` via path.
+
+## Automated UI Tests (Fanny)
+
+- The app embeds the [Fanny](https://pub.dev/packages/fanny) flow runner in debug builds (science icon in the home
+  app bar). Flows are JSON catalogs in `src/main/app/assets/dev_flows/`; wiring and the `app.*` handlers live in
+  `src/main/app/lib/utils/fanny.dart`. Use the `fanny-flow` skill to write or fix a flow.
+- **Every flow ends back on the home page**, even after a failure: finish with `ui.runFlow` → `go_home` (its steps are
+  `alwaysRun`).
+- **A flow that needs a subscribed podcast subscribes to "Global News Podcast" (BBC World Service) at the start and
+  unsubscribes at the end.** Do not rely on whatever the device happens to be subscribed to. Make the unsubscribe step
+  `alwaysRun: true` so it also runs when an earlier step fails, and mark the flow `mutates: true`.
+  Reuse the fragments in `assets/dev_flows/global_news.json`: `ui.runFlow` → `subscribe_global_news` first, and
+  `unsubscribe_global_news` (an `alwaysRun` API call) in the cleanup. `bookmarks.json` is an example.
+- Fanny interpolates `$vars` in step `params` but **not** in `expect` values: to compare against an extracted value, pass
+  it as a param (to a `ui.waitFor` finder, or to an `app.*` handler that returns a boolean to assert).
+- Search from Podcasts tab → + button → "Search for new podcasts" (full-screen search). The home app bar search view
+  closes itself when a flow types into it while it opens.
 
 ## Shared Code & Generated Client
 

@@ -1,0 +1,200 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "subscriptions",
+      "name": "Subscribe and unsubscribe",
+      "layer": "ui",
+      "domain": "podcasts",
+      "mutates": true,
+      "description": "Subscribes to Global News Podcast, checks it is in the Podcasts tab, opens it from there and checks the button says Subscribed, unsubscribes through the confirmation dialog and checks it left the Podcasts tab. Fails up front if it is already subscribed, rather than removing a real subscription. Ends on home. Needs the network.",
+      "steps": [
+        {
+          "id": "not_subscribed",
+          "name": "Not subscribed yet",
+          "action": "app.isSubscribed",
+          "params": {
+            "name": "Global News Podcast"
+          },
+          "expect": [
+            {
+              "path": "subscribed",
+              "equals": false,
+              "message": "Global News Podcast is already subscribed: unsubscribe it before running this flow"
+            }
+          ]
+        },
+        {
+          "id": "subscribe",
+          "name": "Subscribe to Global News Podcast",
+          "action": "ui.runFlow",
+          "params": {
+            "flowId": "subscribe_global_news"
+          }
+        },
+        {
+          "id": "server_subscribed",
+          "name": "The server has the subscription",
+          "action": "app.isSubscribed",
+          "params": {
+            "name": "Global News Podcast"
+          },
+          "expect": [
+            {
+              "path": "subscribed",
+              "equals": true,
+              "message": "The server did not store the subscription"
+            }
+          ]
+        },
+        {
+          "id": "home_after_subscribe",
+          "name": "Back to home",
+          "action": "app.goHome",
+          "params": {
+            "stopPlayer": false
+          }
+        },
+        {
+          "id": "open_podcasts_tab",
+          "name": "Open the Podcasts tab",
+          "action": "ui.tap",
+          "params": {
+            "label": "Podcasts"
+          }
+        },
+        {
+          "id": "in_list",
+          "name": "It is in the podcasts list",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Global News Podcast"
+          }
+        },
+        {
+          "id": "open_subscription",
+          "name": "Open it",
+          "action": "ui.tap",
+          "params": {
+            "text": "Global News Podcast"
+          }
+        },
+        {
+          "id": "check_name",
+          "name": "It is Global News Podcast",
+          "action": "ui.readText",
+          "params": {
+            "key": "podcastName"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "equals": "Global News Podcast",
+              "message": "Opened the wrong podcast"
+            }
+          ]
+        },
+        {
+          "id": "button_subscribed",
+          "name": "The button says Subscribed",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "podcastSubscribeButton",
+            "textRegex": "^Subscribed$"
+          }
+        },
+        {
+          "id": "tap_unsubscribe",
+          "name": "Tap the button to unsubscribe",
+          "action": "ui.tap",
+          "params": {
+            "key": "podcastSubscribeButton"
+          }
+        },
+        {
+          "id": "confirm_dialog",
+          "name": "It asks to confirm",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Unsubscribe from Global News Podcast?"
+          }
+        },
+        {
+          "id": "confirm",
+          "name": "Unsubscribe",
+          "action": "ui.tap",
+          "params": {
+            "textRegex": "^Unsubscribe$"
+          }
+        },
+        {
+          "id": "button_subscribe",
+          "name": "The button says Subscribe again",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "podcastSubscribeButton",
+            "textRegex": "^Subscribe$"
+          }
+        },
+        {
+          "id": "server_unsubscribed",
+          "name": "The server no longer has the subscription",
+          "action": "app.isSubscribed",
+          "params": {
+            "name": "Global News Podcast"
+          },
+          "expect": [
+            {
+              "path": "subscribed",
+              "equals": false,
+              "message": "Still subscribed on the server"
+            }
+          ]
+        },
+        {
+          "id": "back_to_list",
+          "name": "Back to the podcasts list (app bar back button)",
+          "action": "ui.tap",
+          "params": {
+            "label": "Back"
+          }
+        },
+        {
+          "id": "list_showing",
+          "name": "The Podcasts tab is showing",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "podcastsFab",
+            "visible": true
+          }
+        },
+        {
+          "id": "gone_from_list",
+          "name": "It is gone from the podcasts list",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Global News Podcast"
+          }
+        },
+        {
+          "id": "unsubscribe",
+          "name": "Unsubscribe if the flow failed before",
+          "action": "ui.runFlow",
+          "params": {
+            "flowId": "unsubscribe_global_news"
+          },
+          "alwaysRun": true
+        },
+        {
+          "id": "home",
+          "name": "Back to home",
+          "action": "ui.runFlow",
+          "params": {
+            "flowId": "go_home"
+          },
+          "alwaysRun": true
+        }
+      ]
+    }
+  ]
+}

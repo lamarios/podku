@@ -1,0 +1,116 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "subscribe_global_news",
+      "name": "Subscribe to Global News Podcast",
+      "layer": "ui",
+      "domain": "podcasts",
+      "hidden": true,
+      "mutates": true,
+      "description": "Fragment: searches Global News Podcast (Podcasts tab > + > Search for new podcasts), opens it and subscribes. Pair it with unsubscribe_global_news in an alwaysRun cleanup.",
+      "steps": [
+        {
+          "id": "open_podcasts_tab",
+          "name": "Open the Podcasts tab",
+          "action": "ui.tap",
+          "params": {
+            "label": "Podcasts"
+          }
+        },
+        {
+          "id": "open_fab",
+          "name": "Open the + menu",
+          "action": "ui.tap",
+          "params": {
+            "key": "podcastsFab"
+          }
+        },
+        {
+          "id": "open_search",
+          "name": "Search for new podcasts",
+          "action": "ui.tap",
+          "params": {
+            "text": "Search for new podcasts"
+          }
+        },
+        {
+          "id": "type_query",
+          "name": "Search for Global news podcast",
+          "action": "ui.enterText",
+          "params": {
+            "key": "podcastSearchField",
+            "text": "Global news podcast"
+          }
+        },
+        {
+          "id": "open_podcast",
+          "name": "Open Global News Podcast",
+          "action": "ui.tap",
+          "params": {
+            "key": "discoverSearchResult",
+            "textRegex": "^Global News Podcast$"
+          }
+        },
+        {
+          "id": "check_name",
+          "name": "It is Global News Podcast",
+          "action": "ui.readText",
+          "params": {
+            "key": "podcastName"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "equals": "Global News Podcast",
+              "message": "Opened the wrong podcast"
+            }
+          ]
+        },
+        {
+          "id": "subscribe",
+          "name": "Subscribe",
+          "action": "ui.tap",
+          "params": {
+            "key": "podcastSubscribeButton"
+          },
+          "when": {
+            "visible": {
+              "key": "podcastSubscribeButton",
+              "textRegex": "^Subscribe$"
+            }
+          }
+        },
+        {
+          "id": "subscribed",
+          "name": "Subscribed",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "podcastSubscribeButton",
+            "textRegex": "^Subscribed$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unsubscribe_global_news",
+      "name": "Unsubscribe from Global News Podcast",
+      "layer": "ui",
+      "domain": "podcasts",
+      "hidden": true,
+      "mutates": true,
+      "description": "Fragment (cleanup): unsubscribes from Global News Podcast through the API, whatever screen the flow stopped on.",
+      "steps": [
+        {
+          "id": "unsubscribe",
+          "name": "Unsubscribe from Global News Podcast",
+          "action": "app.unsubscribe",
+          "params": {
+            "name": "Global News Podcast"
+          },
+          "alwaysRun": true
+        }
+      ]
+    }
+  ]
+}

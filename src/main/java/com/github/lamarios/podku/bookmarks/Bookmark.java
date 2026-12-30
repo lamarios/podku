@@ -1,7 +1,9 @@
 package com.github.lamarios.podku.bookmarks;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.github.lamarios.podku.episodes.Episode;
 import jakarta.persistence.*;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Entity
@@ -19,6 +21,13 @@ public class Bookmark {
   @ManyToOne
   @JoinColumn(name = "episode_id")
   private Episode episode;
+
+  /**
+   * Set by the database on insert, used to list bookmarks in creation order. Not part of the API.
+   */
+  @JsonIgnore
+  @Column(name = "created_at", insertable = false, updatable = false)
+  private OffsetDateTime createdAt;
 
   /**
    * Gets the bookmark identifier.

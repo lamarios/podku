@@ -29,6 +29,7 @@ import 'package:podku/search/service/search.dart';
 import 'package:podku/server/states/server.dart';
 import 'package:podku/utils.dart';
 import 'package:podku/utils/dialogs.dart';
+import 'package:podku/utils/fanny.dart';
 import 'package:podku/utils/models/breakpoint.dart';
 import 'package:podku/utils/views/components/conditional_wrap.dart';
 import 'package:podku/utils/views/components/error_listener.dart';
@@ -70,7 +71,7 @@ class HomeScreen extends StatelessWidget {
                       // the search bar starts 48dp after the leading slot whatever its width, keep the logo inside that slot
                       // so there is a gap between the logo and the bar
                       padding: const EdgeInsetsDirectional.only(start: pu2),
-                      child: AnimatedPodkuLogo(size: 30),
+                      child: AnimatedPodkuLogo(key: const ValueKey('homeLogo'), size: 30),
                     ),
                     backgroundColor: Colors.transparent,
                     centerTitle: true,
@@ -83,6 +84,13 @@ class HomeScreen extends StatelessWidget {
                     onOpen: () => context.read<PlayerCubit>().setHidePlayers(true),
                     onClose: () => context.read<PlayerCubit>().setHidePlayers(false),
                     actions: [
+                      if (kDebugMode)
+                        IconButton(
+                          key: const ValueKey('fannyButton'),
+                          tooltip: 'Fanny flows',
+                          onPressed: openFanny,
+                          icon: Icon(Icons.science_outlined),
+                        ),
                       if (!kIsWeb) IconButton(onPressed: () => context.push('/offline'), icon: Icon(Icons.download)),
                       if (!kIsWeb || kDebugMode)
                         IconButton(onPressed: () => _logout(context), icon: Icon(Icons.logout)),
@@ -339,6 +347,12 @@ class HomeScreen extends StatelessWidget {
         (r) => Padding(
           padding: .symmetric(vertical: pu),
           child: ListTile(
+            // lets Fanny flows tell a subscribed podcast from a discover result with the same title
+            key: switch (r.type) {
+              .podcast => const ValueKey('podcastSearchResult'),
+              .episode => const ValueKey('episodeSearchResult'),
+              .discovert => const ValueKey('discoverSearchResult'),
+            },
             leading: _iconFor(r),
             title: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis),
             subtitle: r.subtitle != null ? Text(r.subtitle!) : null,

@@ -274,6 +274,7 @@ List<Widget> _episodeSlivers(
     SliverPadding(
       padding: padding.copyWith(bottom: MediaQuery.paddingOf(context).bottom + pu8),
       sliver: SliverList.builder(
+        key: const ValueKey('podcastEpisodes'),
         itemCount: episodes.length,
         itemBuilder: (context, index) => PodcastEpisode(
           key: ValueKey(episodes[index].id ?? episodes[index].guid),
@@ -431,6 +432,7 @@ class _TitleBlock extends StatelessWidget {
       children: [
         Text(
           podcast.name ?? '',
+          key: const ValueKey('podcastName'),
           textAlign: textAlign,
           maxLines: 3,
           overflow: .ellipsis,
@@ -516,6 +518,7 @@ class _SubscribeButton extends StatelessWidget {
     final cubit = context.read<PodcastCubit>();
 
     return M3EButton.icon(
+      key: const ValueKey('podcastSubscribeButton'),
       style: subscribed ? .tonal : .filled,
       size: size,
       onPressed: subscribing ? null : () => subscribed ? _confirmUnsubscribe(context, cubit) : cubit.subscribe(),

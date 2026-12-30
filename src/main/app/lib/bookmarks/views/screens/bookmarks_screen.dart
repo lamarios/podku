@@ -90,6 +90,7 @@ class _ClickableBookmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
+      key: const ValueKey('bookmarkItem'),
       onTap: () => context.push('/bookmark/${bookmark.bookmark?.id}').then((value) {
         if (context.mounted) {
           context.read<BookmarksCubit>().getBookmarks(showLoading: false);

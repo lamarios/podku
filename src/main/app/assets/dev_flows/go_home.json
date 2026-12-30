@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "go_home",
+      "name": "Go back home",
+      "layer": "ui",
+      "domain": "navigation",
+      "hidden": true,
+      "description": "Cleanup every flow ends with (an alwaysRun ui.runFlow step): closes the player and returns to the home episodes tab, from wherever the flow stopped. Its own steps are alwaysRun too, since a failed parent would otherwise skip them.",
+      "steps": [
+        {
+          "id": "go_home",
+          "name": "Close the player and go home",
+          "action": "app.goHome",
+          "params": {},
+          "expect": [
+            {
+              "path": "location",
+              "equals": "/home/episodes"
+            }
+          ],
+          "alwaysRun": true
+        },
+        {
+          "id": "on_home",
+          "name": "Home is showing",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "homeLogo",
+            "visible": true
+          },
+          "alwaysRun": true
+        }
+      ]
+    }
+  ]
+}

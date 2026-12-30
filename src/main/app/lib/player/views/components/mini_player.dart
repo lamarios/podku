@@ -52,6 +52,7 @@ class MiniPlayer extends StatelessWidget {
               child: Material(
                 color: Colors.transparent,
                 child: GestureDetector(
+                  key: const ValueKey('miniPlayer'),
                   behavior: .opaque,
                   onTap: () => cubit.showPlayers(false, true),
                   child: SingleMotionBuilder(
@@ -129,7 +130,7 @@ class MiniPlayer extends StatelessWidget {
                                   ),
                                 ),
                                 Gap(pu2),
-                                PlayPauseButton(),
+                                PlayPauseButton(key: const ValueKey('miniPlayerPlayPause')),
                                 Gap(pu2),
                               ],
                             );

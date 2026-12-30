@@ -1,0 +1,277 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "mini_player",
+      "name": "Mini player",
+      "layer": "ui",
+      "domain": "player",
+      "mutates": true,
+      "description": "Searches Global News Podcast without subscribing, plays its first episode, minimizes the player and checks the mini player: it shows the episode, play/pause stops and restarts the time. Then expands it back to the big player and closes it, which stops playback. Ends on home. Needs the network (search + streaming).",
+      "steps": [
+        {
+          "id": "open_podcasts_tab",
+          "name": "Open the Podcasts tab",
+          "action": "ui.tap",
+          "params": {
+            "label": "Podcasts"
+          }
+        },
+        {
+          "id": "open_fab",
+          "name": "Open the + menu",
+          "action": "ui.tap",
+          "params": {
+            "key": "podcastsFab"
+          }
+        },
+        {
+          "id": "open_search",
+          "name": "Search for new podcasts",
+          "action": "ui.tap",
+          "params": {
+            "text": "Search for new podcasts"
+          }
+        },
+        {
+          "id": "type_query",
+          "name": "Search for Global news podcast",
+          "action": "ui.enterText",
+          "params": {
+            "key": "podcastSearchField",
+            "text": "Global news podcast"
+          }
+        },
+        {
+          "id": "open_podcast",
+          "name": "Open Global News Podcast",
+          "action": "ui.tap",
+          "params": {
+            "key": "discoverSearchResult",
+            "textRegex": "^Global News Podcast$"
+          }
+        },
+        {
+          "id": "check_name",
+          "name": "It is Global News Podcast",
+          "action": "ui.readText",
+          "params": {
+            "key": "podcastName"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "equals": "Global News Podcast",
+              "message": "Opened the wrong podcast"
+            }
+          ]
+        },
+        {
+          "id": "play_first",
+          "name": "Play the first episode",
+          "action": "ui.tap",
+          "params": {
+            "key": "episodePlayButton",
+            "withinKey": "podcastEpisodes",
+            "index": 0
+          }
+        },
+        {
+          "id": "open_player",
+          "name": "Open the big player if it is minimized",
+          "action": "ui.tap",
+          "params": {
+            "key": "miniPlayer"
+          },
+          "when": {
+            "visible": {
+              "key": "miniPlayer"
+            }
+          }
+        },
+        {
+          "id": "playing",
+          "name": "It is playing a Global News Podcast episode",
+          "action": "app.playerState",
+          "params": {
+            "waitMs": 1500
+          },
+          "extract": {
+            "episodeTitle": "episodeTitle"
+          },
+          "expect": [
+            {
+              "path": "playing",
+              "equals": true,
+              "message": "Not playing"
+            },
+            {
+              "path": "podcastName",
+              "equals": "Global News Podcast"
+            },
+            {
+              "path": "episodeTitle",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "minimize",
+          "name": "Minimize the player",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerMinimize"
+          }
+        },
+        {
+          "id": "mini_shows_episode",
+          "name": "The mini player shows the episode",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "miniPlayer",
+            "text": "$vars.episodeTitle",
+            "visible": true
+          }
+        },
+        {
+          "id": "mini_pause",
+          "name": "Pause from the mini player",
+          "action": "ui.tap",
+          "params": {
+            "key": "miniPlayerPlayPause"
+          }
+        },
+        {
+          "id": "paused",
+          "name": "Playback is paused",
+          "action": "app.playerState",
+          "params": {},
+          "extract": {
+            "pausedAt": "positionSeconds"
+          },
+          "expect": [
+            {
+              "path": "playing",
+              "equals": false,
+              "message": "Still playing after pressing pause"
+            }
+          ]
+        },
+        {
+          "id": "time_stays",
+          "name": "The time does not move while paused",
+          "action": "app.playerState",
+          "params": {
+            "from": "$vars.pausedAt",
+            "waitMs": 2000
+          },
+          "expect": [
+            {
+              "path": "delta",
+              "equals": 0,
+              "message": "The time moved while paused"
+            }
+          ]
+        },
+        {
+          "id": "mini_play",
+          "name": "Play from the mini player",
+          "action": "ui.tap",
+          "params": {
+            "key": "miniPlayerPlayPause"
+          }
+        },
+        {
+          "id": "resumed",
+          "name": "Playback resumed",
+          "action": "app.playerState",
+          "params": {},
+          "expect": [
+            {
+              "path": "playing",
+              "equals": true,
+              "message": "Not playing after pressing play"
+            }
+          ]
+        },
+        {
+          "id": "time_moves",
+          "name": "The time moves again",
+          "action": "app.playerState",
+          "params": {
+            "from": "$vars.pausedAt",
+            "waitMs": 2500
+          },
+          "expect": [
+            {
+              "path": "delta",
+              "min": 1,
+              "message": "The time did not move after resuming"
+            }
+          ]
+        },
+        {
+          "id": "expand",
+          "name": "Make the player big again",
+          "action": "ui.tap",
+          "params": {
+            "key": "miniPlayer"
+          }
+        },
+        {
+          "id": "big_player",
+          "name": "The big player shows the episode",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "playerEpisodeTitle",
+            "text": "$vars.episodeTitle",
+            "visible": true
+          }
+        },
+        {
+          "id": "close",
+          "name": "Close the player",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerClose"
+          }
+        },
+        {
+          "id": "stopped",
+          "name": "Playback stopped",
+          "action": "app.playerState",
+          "params": {},
+          "expect": [
+            {
+              "path": "playing",
+              "equals": false,
+              "message": "Still playing after closing the player"
+            },
+            {
+              "path": "episodeTitle",
+              "equals": "",
+              "message": "An episode is still loaded after closing the player"
+            }
+          ]
+        },
+        {
+          "id": "mini_gone",
+          "name": "The mini player is gone",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "miniPlayerPlayPause"
+          }
+        },
+        {
+          "id": "home",
+          "name": "Back to home",
+          "action": "ui.runFlow",
+          "params": {
+            "flowId": "go_home"
+          },
+          "alwaysRun": true
+        }
+      ]
+    }
+  ]
+}
