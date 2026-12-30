@@ -84,6 +84,7 @@ class EpisodePlayButton extends StatelessWidget {
                       ),
               ),
             IconButton(
+              key: const ValueKey('episodePlayButton'),
               onPressed: () {
                 cubit.playEpisode(episode, offline: offline);
               },

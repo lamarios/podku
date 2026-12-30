@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +18,7 @@ import 'package:podku/podcasts/views/screens/podcasts.dart';
 import 'package:podku/search/views/screens/search.dart';
 import 'package:podku/server/states/server.dart';
 import 'package:podku/server/views/screens/setup.dart';
+import 'package:podku/utils/fanny.dart';
 import 'package:podku/utils/models/breakpoint.dart';
 import 'package:podku/utils/router/go_route_refresh_stream.dart';
 
@@ -24,6 +26,8 @@ final navigatorKey = GlobalKey<NavigatorState>();
 
 GoRouter router(ServerCubit serverCubit) => GoRouter(
   navigatorKey: navigatorKey,
+  // lets Fanny flows wait for page and popup transitions (debug only)
+  observers: [if (kDebugMode) fannyTransitionObserver],
   refreshListenable: GoRouterRefreshStream(serverCubit.stream),
   redirect: (context, state) {
     final serverUrl = serverCubit.state.serverUrl;

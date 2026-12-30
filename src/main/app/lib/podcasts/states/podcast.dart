@@ -4,6 +4,7 @@ import 'package:logging/logging.dart';
 import 'package:openapi/openapi.dart';
 import 'package:podku/episodes/models/episode_progress.dart';
 import 'package:podku/main.dart';
+import 'package:podku/utils/models/app_action.dart';
 import 'package:podku/player/states/player.dart';
 import 'package:podku/utils.dart';
 import 'package:podku/utils/models/with_error.dart';
@@ -71,10 +72,17 @@ class PodcastCubit extends Cubit<PodcastState> {
       final podcast = (await client.podcasts.subscribeToPodcast(searchResult: subbedResult)).data;
       if (podcast != null) {
         emit(state.copyWith(subscribing: false, podcast: podcast));
+        _subscriptionsChanged();
       }
     } catch (e, s) {
       emit(state.copyWith(error: e, stackTrace: s, subscribing: false));
     }
+  }
+
+  /// the subscriptions list and the home episodes list are kept by other screens
+  void _subscriptionsChanged() {
+    actionStream.add(.refreshPodcasts);
+    actionStream.add(.refreshEpisodes);
   }
 
   Future<void> unsubscribe() async {
@@ -85,6 +93,7 @@ class PodcastCubit extends Cubit<PodcastState> {
         var podcastId = state.podcast?.id;
         var podcast = state.podcast!.copyWith(id: unsubbedPodcastUuid);
         emit(state.copyWith(subscribing: false, podcast: podcast));
+        _subscriptionsChanged();
         if (playerCubit.state.episode?.podcast?.id == podcastId) {
           playerCubit.stop();
         }

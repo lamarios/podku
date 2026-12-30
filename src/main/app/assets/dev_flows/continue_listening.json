@@ -1,0 +1,298 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "continue_listening",
+      "name": "Continue listening",
+      "layer": "ui",
+      "domain": "episodes",
+      "mutates": true,
+      "description": "Subscribes to Global News Podcast, plays its first episode from the Podcasts tab, skips forward 3 times (+30s) and listens a few seconds, closes the player, then pulls to refresh the home episode list and checks the episode is first under Continue listening (and first in the server's in-progress list). Unsubscribing in the cleanup removes the episode and its progress. Ends on home. Needs the network.",
+      "steps": [
+        {
+          "id": "subscribe",
+          "name": "Subscribe to Global News Podcast",
+          "action": "ui.runFlow",
+          "params": {
+            "flowId": "subscribe_global_news"
+          }
+        },
+        {
+          "id": "home_after_subscribe",
+          "name": "Back to home",
+          "action": "app.goHome",
+          "params": {
+            "stopPlayer": false
+          }
+        },
+        {
+          "id": "open_podcasts_tab",
+          "name": "Open the Podcasts tab",
+          "action": "ui.tap",
+          "params": {
+            "label": "Podcasts"
+          }
+        },
+        {
+          "id": "find_subscription",
+          "name": "Find Global News Podcast in the subscriptions",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Global News Podcast"
+          }
+        },
+        {
+          "id": "open_subscription",
+          "name": "Open it",
+          "action": "ui.tap",
+          "params": {
+            "text": "Global News Podcast"
+          }
+        },
+        {
+          "id": "check_name",
+          "name": "It is Global News Podcast",
+          "action": "ui.readText",
+          "params": {
+            "key": "podcastName"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "equals": "Global News Podcast",
+              "message": "Opened the wrong podcast"
+            }
+          ]
+        },
+        {
+          "id": "play_first",
+          "name": "Play the first episode",
+          "action": "ui.tap",
+          "params": {
+            "key": "episodePlayButton",
+            "withinKey": "podcastEpisodes",
+            "index": 0
+          }
+        },
+        {
+          "id": "open_player",
+          "name": "Open the big player if it is minimized",
+          "action": "ui.tap",
+          "params": {
+            "key": "miniPlayer"
+          },
+          "when": {
+            "visible": {
+              "key": "miniPlayer"
+            }
+          }
+        },
+        {
+          "id": "playing",
+          "name": "It is playing a Global News Podcast episode",
+          "action": "app.playerState",
+          "params": {
+            "waitMs": 1500
+          },
+          "extract": {
+            "episodeTitle": "episodeTitle"
+          },
+          "expect": [
+            {
+              "path": "playing",
+              "equals": true,
+              "message": "Not playing"
+            },
+            {
+              "path": "podcastName",
+              "equals": "Global News Podcast"
+            },
+            {
+              "path": "episodeTitle",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "before_skip",
+          "name": "Position before skipping",
+          "action": "app.playerState",
+          "params": {},
+          "extract": {
+            "beforeSkip": "positionSeconds"
+          }
+        },
+        {
+          "id": "skip_forward_1",
+          "name": "Skip forward (1/3)",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerSkipForward"
+          }
+        },
+        {
+          "id": "skip_forward_2",
+          "name": "Skip forward (2/3)",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerSkipForward"
+          }
+        },
+        {
+          "id": "skip_forward_3",
+          "name": "Skip forward (3/3)",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerSkipForward"
+          }
+        },
+        {
+          "id": "half_way",
+          "name": "It moved forward about 30 seconds",
+          "action": "app.playerState",
+          "params": {
+            "from": "$vars.beforeSkip"
+          },
+          "expect": [
+            {
+              "path": "delta",
+              "min": 29,
+              "max": 35,
+              "message": "Skipping forward 3 times did not move about +30s"
+            }
+          ]
+        },
+        {
+          "id": "listen",
+          "name": "Keep listening while the progress is saved",
+          "action": "app.playerState",
+          "params": {
+            "waitMs": 6000
+          },
+          "expect": [
+            {
+              "path": "playing",
+              "equals": true,
+              "message": "Stopped playing after seeking"
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "name": "Close the player",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerClose"
+          }
+        },
+        {
+          "id": "stopped",
+          "name": "Playback stopped",
+          "action": "app.playerState",
+          "params": {
+            "waitMs": 3000
+          },
+          "expect": [
+            {
+              "path": "playing",
+              "equals": false,
+              "message": "Still playing after closing the player"
+            }
+          ]
+        },
+        {
+          "id": "server_first",
+          "name": "The server lists it first in progress, with the skipped-to position",
+          "action": "app.continueListening",
+          "params": {
+            "episodeTitle": "$vars.episodeTitle"
+          },
+          "expect": [
+            {
+              "path": "isFirst",
+              "equals": true,
+              "message": "The episode is not first in the server's in-progress list"
+            },
+            {
+              "path": "firstProgressSeconds",
+              "min": 30,
+              "message": "The saved progress does not include the skips"
+            }
+          ]
+        },
+        {
+          "id": "episodes_tab",
+          "name": "Go to the home episode list",
+          "action": "app.goHome",
+          "params": {
+            "stopPlayer": false
+          }
+        },
+        {
+          "id": "refresh",
+          "name": "Pull to refresh",
+          "action": "ui.swipe",
+          "params": {
+            "key": "episodesList",
+            "direction": "down"
+          }
+        },
+        {
+          "id": "section_shown",
+          "name": "Continue listening is showing",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Continue listening",
+            "visible": true
+          }
+        },
+        {
+          "id": "read_first",
+          "name": "Read the first Continue listening episode",
+          "action": "ui.readText",
+          "params": {
+            "key": "continueListeningTitle",
+            "index": 0
+          },
+          "extract": {
+            "shownFirst": "text"
+          }
+        },
+        {
+          "id": "first_is_episode",
+          "name": "It is the episode that was playing",
+          "action": "app.compare",
+          "params": {
+            "actual": "$vars.shownFirst",
+            "expected": "$vars.episodeTitle"
+          },
+          "expect": [
+            {
+              "path": "equal",
+              "equals": true,
+              "message": "Another episode is first in Continue listening"
+            }
+          ]
+        },
+        {
+          "id": "unsubscribe",
+          "name": "Unsubscribe from Global News Podcast",
+          "action": "ui.runFlow",
+          "params": {
+            "flowId": "unsubscribe_global_news"
+          },
+          "alwaysRun": true
+        },
+        {
+          "id": "home",
+          "name": "Back to home",
+          "action": "ui.runFlow",
+          "params": {
+            "flowId": "go_home"
+          },
+          "alwaysRun": true
+        }
+      ]
+    }
+  ]
+}

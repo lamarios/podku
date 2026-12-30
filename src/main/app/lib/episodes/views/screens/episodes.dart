@@ -221,6 +221,7 @@ class EpisodeScreen extends StatelessWidget {
                   context.read<ContinuePlayingCubit>().getEpisodes(loading: true);
                 },
                 child: CustomScrollView(
+                  key: const ValueKey('episodesList'),
                   controller: context.read<EpisodesCubit>().scrollController,
                   slivers: [
                     SliverToBoxAdapter(child: ContinuePlaying()),

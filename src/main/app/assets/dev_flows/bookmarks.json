@@ -1,0 +1,371 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "bookmarks",
+      "name": "Bookmarks",
+      "layer": "ui",
+      "domain": "bookmarks",
+      "mutates": true,
+      "description": "Subscribes to Global News Podcast, plays its first episode from the Podcasts tab, skips forward and adds a bookmark, stops playback, then opens the new bookmark from the Bookmarks tab (it must be listed last), checks its episode and time, deletes it and checks the list. Cleans up the bookmark and the subscription, ends on home. Needs the network.",
+      "steps": [
+        {
+          "id": "subscribe",
+          "name": "Subscribe to Global News Podcast",
+          "action": "ui.runFlow",
+          "params": {
+            "flowId": "subscribe_global_news"
+          }
+        },
+        {
+          "id": "home_after_subscribe",
+          "name": "Back to home",
+          "action": "app.goHome",
+          "params": {
+            "stopPlayer": false
+          }
+        },
+        {
+          "id": "open_podcasts_tab",
+          "name": "Open the Podcasts tab",
+          "action": "ui.tap",
+          "params": {
+            "label": "Podcasts"
+          }
+        },
+        {
+          "id": "find_subscription",
+          "name": "Find Global News Podcast in the subscriptions",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Global News Podcast"
+          }
+        },
+        {
+          "id": "open_subscription",
+          "name": "Open it",
+          "action": "ui.tap",
+          "params": {
+            "text": "Global News Podcast"
+          }
+        },
+        {
+          "id": "check_name",
+          "name": "It is Global News Podcast",
+          "action": "ui.readText",
+          "params": {
+            "key": "podcastName"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "equals": "Global News Podcast",
+              "message": "Opened the wrong podcast"
+            }
+          ]
+        },
+        {
+          "id": "snapshot",
+          "name": "Remember the existing bookmarks",
+          "action": "app.bookmarks",
+          "params": {
+            "snapshot": true
+          },
+          "extract": {
+            "bookmarksBefore": "count"
+          }
+        },
+        {
+          "id": "play_first",
+          "name": "Play the first episode",
+          "action": "ui.tap",
+          "params": {
+            "key": "episodePlayButton",
+            "withinKey": "podcastEpisodes",
+            "index": 0
+          }
+        },
+        {
+          "id": "open_player",
+          "name": "Open the big player if it is minimized",
+          "action": "ui.tap",
+          "params": {
+            "key": "miniPlayer"
+          },
+          "when": {
+            "visible": {
+              "key": "miniPlayer"
+            }
+          }
+        },
+        {
+          "id": "player_episode",
+          "name": "The player has a Global News Podcast episode",
+          "action": "app.playerState",
+          "params": {},
+          "extract": {
+            "episodeTitle": "episodeTitle"
+          },
+          "expect": [
+            {
+              "path": "podcastName",
+              "equals": "Global News Podcast"
+            },
+            {
+              "path": "episodeTitle",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "read_time",
+          "name": "Read the current time",
+          "action": "ui.readText",
+          "params": {
+            "key": "playerPosition"
+          },
+          "extract": {
+            "startTime": "text"
+          }
+        },
+        {
+          "id": "time_advances",
+          "name": "The current time advances (it is playing)",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "playerPosition",
+            "textRegex": "^(?!$vars.startTime$)"
+          }
+        },
+        {
+          "id": "before_skip",
+          "name": "Position before skipping",
+          "action": "app.playerState",
+          "params": {},
+          "extract": {
+            "beforeSkip": "positionSeconds"
+          }
+        },
+        {
+          "id": "skip_forward",
+          "name": "Skip forward",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerSkipForward"
+          }
+        },
+        {
+          "id": "skipped_forward",
+          "name": "Moved forward about 10 seconds",
+          "action": "app.playerState",
+          "params": {
+            "from": "$vars.beforeSkip"
+          },
+          "expect": [
+            {
+              "path": "delta",
+              "min": 9,
+              "max": 13,
+              "message": "Skip forward did not move about +10s"
+            }
+          ]
+        },
+        {
+          "id": "before_bookmark",
+          "name": "Position before bookmarking",
+          "action": "app.playerState",
+          "params": {},
+          "extract": {
+            "beforeBookmark": "positionSeconds"
+          }
+        },
+        {
+          "id": "add_bookmark",
+          "name": "Add a bookmark",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerAddBookmark"
+          }
+        },
+        {
+          "id": "bookmark_saved",
+          "name": "The app says the bookmark was saved",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Bookmark saved"
+          }
+        },
+        {
+          "id": "bookmark_created",
+          "name": "One bookmark was added, at the player position, listed last",
+          "action": "app.bookmarks",
+          "params": {
+            "from": "$vars.beforeBookmark",
+            "episodeTitle": "$vars.episodeTitle"
+          },
+          "extract": {
+            "listTime": "newListTime",
+            "detailTime": "newDetailTime"
+          },
+          "expect": [
+            {
+              "path": "newCount",
+              "equals": 1,
+              "message": "The server did not store exactly one new bookmark"
+            },
+            {
+              "path": "newIsLast",
+              "equals": true,
+              "message": "The new bookmark is not last in the list"
+            },
+            {
+              "path": "newDelta",
+              "min": 0,
+              "max": 3,
+              "message": "The bookmark time is not the player position"
+            },
+            {
+              "path": "newOnEpisode",
+              "equals": true,
+              "message": "The bookmark is on another episode"
+            },
+            {
+              "path": "newPodcastName",
+              "equals": "Global News Podcast"
+            }
+          ]
+        },
+        {
+          "id": "stop",
+          "name": "Stop playback",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerClose"
+          }
+        },
+        {
+          "id": "stopped",
+          "name": "Playback stopped",
+          "action": "app.playerState",
+          "params": {},
+          "expect": [
+            {
+              "path": "playing",
+              "equals": false,
+              "message": "Still playing after closing the player"
+            }
+          ]
+        },
+        {
+          "id": "open_bookmarks",
+          "name": "Open the Bookmarks tab",
+          "action": "ui.tap",
+          "params": {
+            "label": "Bookmarks"
+          }
+        },
+        {
+          "id": "find_bookmark",
+          "name": "Find the new bookmark (last in the list)",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "bookmarkItem",
+            "text": "$vars.listTime"
+          }
+        },
+        {
+          "id": "open_bookmark",
+          "name": "Open it",
+          "action": "ui.tap",
+          "params": {
+            "key": "bookmarkItem",
+            "text": "$vars.listTime"
+          }
+        },
+        {
+          "id": "check_episode",
+          "name": "It is on the episode that was playing",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "bookmarkEpisodeTitle",
+            "text": "$vars.episodeTitle"
+          }
+        },
+        {
+          "id": "check_time",
+          "name": "It is at the bookmarked time",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "bookmarkTime",
+            "text": "$vars.detailTime"
+          }
+        },
+        {
+          "id": "delete",
+          "name": "Delete the bookmark",
+          "action": "ui.tap",
+          "params": {
+            "key": "bookmarkDelete"
+          }
+        },
+        {
+          "id": "confirm_delete",
+          "name": "Confirm",
+          "action": "ui.tap",
+          "params": {
+            "text": "OK"
+          }
+        },
+        {
+          "id": "gone_from_list",
+          "name": "It is gone from the list",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "bookmarkItem",
+            "text": "$vars.listTime"
+          }
+        },
+        {
+          "id": "deleted",
+          "name": "The server no longer has it",
+          "action": "app.bookmarks",
+          "params": {},
+          "expect": [
+            {
+              "path": "newCount",
+              "equals": 0,
+              "message": "The bookmark is still stored"
+            }
+          ]
+        },
+        {
+          "id": "cleanup_bookmarks",
+          "name": "Delete bookmarks this flow left behind",
+          "action": "app.bookmarks",
+          "params": {
+            "deleteNew": true
+          },
+          "alwaysRun": true
+        },
+        {
+          "id": "unsubscribe",
+          "name": "Unsubscribe from Global News Podcast",
+          "action": "ui.runFlow",
+          "params": {
+            "flowId": "unsubscribe_global_news"
+          },
+          "alwaysRun": true
+        },
+        {
+          "id": "home",
+          "name": "Back to home",
+          "action": "ui.runFlow",
+          "params": {
+            "flowId": "go_home"
+          },
+          "alwaysRun": true
+        }
+      ]
+    }
+  ]
+}

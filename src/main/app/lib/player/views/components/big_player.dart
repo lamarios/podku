@@ -99,6 +99,7 @@ class BigPlayer extends StatelessWidget {
                   ? _HiddenWhile(
                       hidden: showTranscript,
                       child: IconButton(
+                        key: const ValueKey('playerMinimize'),
                         tooltip: locals.minimizePlayer,
                         onPressed: () => context.read<PlayerCubit>().showPlayers(true, false),
                         icon: Icon(Icons.keyboard_arrow_down),
@@ -115,6 +116,7 @@ class BigPlayer extends StatelessWidget {
                 _HiddenWhile(
                   hidden: showTranscript,
                   child: IconButton(
+                    key: const ValueKey('playerClose'),
                     tooltip: locals.closePlayer,
                     onPressed: () => context.read<PlayerCubit>().stop(),
                     icon: Icon(Icons.close),
@@ -208,6 +210,7 @@ class BigPlayer extends StatelessWidget {
                                           padding: .symmetric(horizontal: pu2),
                                           child: Text(
                                             episode.title ?? '',
+                                            key: const ValueKey('playerEpisodeTitle'),
                                             style: textTheme.titleLarge,
                                             overflow: .ellipsis,
                                             maxLines: 3,
@@ -247,7 +250,13 @@ class BigPlayer extends StatelessWidget {
                                                         // height (136) which overflows phones, keep explicit widths
                                                         minWidth: skipWidth,
                                                         tooltip: locals.rewind,
-                                                        icon: Icon(Icons.replay_10, color: colors.onSecondaryContainer),
+                                                        // M3EButtonGroupAction takes no key, the icons carry the
+                                                        // keys for Fanny flows
+                                                        icon: Icon(
+                                                          Icons.replay_10,
+                                                          key: const ValueKey('playerRewind'),
+                                                          color: colors.onSecondaryContainer,
+                                                        ),
                                                       ),
                                                       M3EButtonGroupAction(
                                                         // the main action stands out: wider and filled
@@ -258,6 +267,7 @@ class BigPlayer extends StatelessWidget {
                                                           foregroundColor: colors.onPrimary,
                                                         ),
                                                         icon: AnimatedIcon(
+                                                          key: const ValueKey('playerPlayPause'),
                                                           icon: AnimatedIcons.play_pause,
                                                           color: colors.onPrimary,
                                                           progress: AlwaysStoppedAnimation(value),
@@ -268,6 +278,7 @@ class BigPlayer extends StatelessWidget {
                                                         tooltip: locals.skipForward,
                                                         icon: Icon(
                                                           Icons.forward_10,
+                                                          key: const ValueKey('playerSkipForward'),
                                                           color: colors.onSecondaryContainer,
                                                         ),
                                                       ),
@@ -281,7 +292,11 @@ class BigPlayer extends StatelessWidget {
                                         Gap(pu4),
                                         Padding(
                                           padding: .symmetric(horizontal: pu16),
-                                          child: ProgressBar(height: pu3, scrobblingDot: true),
+                                          child: ProgressBar(
+                                            key: const ValueKey('playerProgress'),
+                                            height: pu3,
+                                            scrobblingDot: true,
+                                          ),
                                         ),
                                         Gap(pu),
                                         Builder(
@@ -302,7 +317,11 @@ class BigPlayer extends StatelessWidget {
                                                 mainAxisAlignment: .spaceBetween,
                                                 crossAxisAlignment: .start,
                                                 children: [
-                                                  Text(printDuration(position), style: textTheme.bodySmall),
+                                                  Text(
+                                                    printDuration(position),
+                                                    key: const ValueKey('playerPosition'),
+                                                    style: textTheme.bodySmall,
+                                                  ),
                                                   if (chapter != null && chapters.isNotEmpty)
                                                     Expanded(
                                                       child: M3EMenu(
@@ -361,6 +380,7 @@ class BigPlayer extends StatelessWidget {
                                             ),
                                             PlayerSpeed(),
                                             M3EIconButton(
+                                              key: const ValueKey('playerAddBookmark'),
                                               variant: .tonal,
                                               tooltip: locals.addBookmark,
                                               icon: Icon(Icons.bookmark_add_outlined),

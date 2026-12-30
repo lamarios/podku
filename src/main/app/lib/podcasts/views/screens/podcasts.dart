@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/components/fab_menu/m3e_fab_menu.dart';
 import 'package:material_3_expressive/foundations/theme/m3e_theme.dart';
+import 'package:material_3_expressive/foundations/m3e_icons.dart';
 import 'package:motor/motor.dart';
 import 'package:openapi/openapi.dart';
 import 'package:podku/home/states/home.dart';
@@ -82,6 +83,8 @@ class PodcastsScreen extends StatelessWidget {
                   );
                 },
                 child: M3EFabMenu(
+                  // M3EFabMenu takes no key, the icon carries it for Fanny flows
+                  icon: const Icon(M3EIcons.add, key: ValueKey('podcastsFab')),
                   items: [
                     M3EFabMenuItem(
                       icon: Icon(Icons.download),

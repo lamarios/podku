@@ -1,0 +1,298 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "player_controls",
+      "name": "Player controls",
+      "layer": "ui",
+      "domain": "player",
+      "mutates": true,
+      "description": "Searches for Global News Podcast (Podcasts tab > + > Search for new podcasts), opens it, plays the latest episode and checks the player: the time advances, play/pause, skip forward +10s, rewind -10s and dragging the timeline. Ends on home with the player closed. Needs the network (search + streaming).",
+      "steps": [
+        {
+          "id": "open_podcasts_tab",
+          "name": "Open the Podcasts tab",
+          "action": "ui.tap",
+          "params": {
+            "label": "Podcasts"
+          }
+        },
+        {
+          "id": "open_fab",
+          "name": "Open the + menu",
+          "action": "ui.tap",
+          "params": {
+            "key": "podcastsFab"
+          }
+        },
+        {
+          "id": "open_search",
+          "name": "Search for new podcasts",
+          "action": "ui.tap",
+          "params": {
+            "text": "Search for new podcasts"
+          }
+        },
+        {
+          "id": "type_query",
+          "name": "Search for Global news podcast",
+          "action": "ui.enterText",
+          "params": {
+            "key": "podcastSearchField",
+            "text": "Global news podcast"
+          }
+        },
+        {
+          "id": "open_podcast",
+          "name": "Open Global News Podcast",
+          "action": "ui.tap",
+          "params": {
+            "key": "discoverSearchResult",
+            "textRegex": "^Global News Podcast$"
+          }
+        },
+        {
+          "id": "check_name",
+          "name": "It is Global News Podcast",
+          "action": "ui.readText",
+          "params": {
+            "key": "podcastName"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "equals": "Global News Podcast",
+              "message": "Opened the wrong podcast"
+            }
+          ]
+        },
+        {
+          "id": "check_author",
+          "name": "By BBC World Service",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "BBC World Service",
+            "visible": true
+          }
+        },
+        {
+          "id": "play_latest",
+          "name": "Play the latest episode",
+          "action": "ui.tap",
+          "params": {
+            "key": "episodePlayButton",
+            "withinKey": "podcastEpisodes",
+            "index": 0
+          }
+        },
+        {
+          "id": "open_player",
+          "name": "Open the big player if it is minimized",
+          "action": "ui.tap",
+          "params": {
+            "key": "miniPlayer"
+          },
+          "when": {
+            "visible": {
+              "key": "miniPlayer"
+            }
+          }
+        },
+        {
+          "id": "player_episode",
+          "name": "The player has a Global News Podcast episode",
+          "action": "app.playerState",
+          "params": {},
+          "expect": [
+            {
+              "path": "podcastName",
+              "equals": "Global News Podcast"
+            },
+            {
+              "path": "episodeTitle",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "read_time",
+          "name": "Read the current time",
+          "action": "ui.readText",
+          "params": {
+            "key": "playerPosition"
+          },
+          "extract": {
+            "startTime": "text"
+          }
+        },
+        {
+          "id": "time_advances",
+          "name": "The current time advances (it is playing)",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "playerPosition",
+            "textRegex": "^(?!$vars.startTime$)"
+          }
+        },
+        {
+          "id": "pause",
+          "name": "Pause",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerPlayPause"
+          }
+        },
+        {
+          "id": "paused",
+          "name": "Playback is paused",
+          "action": "app.playerState",
+          "params": {},
+          "extract": {
+            "pausedAt": "positionSeconds"
+          },
+          "expect": [
+            {
+              "path": "playing",
+              "equals": false,
+              "message": "Still playing after pressing pause"
+            }
+          ]
+        },
+        {
+          "id": "skip_forward",
+          "name": "Skip forward",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerSkipForward"
+          }
+        },
+        {
+          "id": "skipped_forward",
+          "name": "Moved forward 10 seconds",
+          "action": "app.playerState",
+          "params": {
+            "from": "$vars.pausedAt"
+          },
+          "extract": {
+            "afterSkip": "positionSeconds"
+          },
+          "expect": [
+            {
+              "path": "delta",
+              "min": 9,
+              "max": 11,
+              "message": "Skip forward did not move +10s"
+            }
+          ]
+        },
+        {
+          "id": "rewind",
+          "name": "Rewind",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerRewind"
+          }
+        },
+        {
+          "id": "rewound",
+          "name": "Moved back 10 seconds",
+          "action": "app.playerState",
+          "params": {
+            "from": "$vars.afterSkip"
+          },
+          "expect": [
+            {
+              "path": "delta",
+              "min": -11,
+              "max": -9,
+              "message": "Rewind did not move -10s"
+            }
+          ]
+        },
+        {
+          "id": "resume",
+          "name": "Play again",
+          "action": "ui.tap",
+          "params": {
+            "key": "playerPlayPause"
+          }
+        },
+        {
+          "id": "resumed",
+          "name": "Playback resumed",
+          "action": "app.playerState",
+          "params": {},
+          "expect": [
+            {
+              "path": "playing",
+              "equals": true,
+              "message": "Not playing after pressing play"
+            }
+          ]
+        },
+        {
+          "id": "read_time_resumed",
+          "name": "Read the current time again",
+          "action": "ui.readText",
+          "params": {
+            "key": "playerPosition"
+          },
+          "extract": {
+            "resumedTime": "text"
+          }
+        },
+        {
+          "id": "time_advances_again",
+          "name": "The current time advances again",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "playerPosition",
+            "textRegex": "^(?!$vars.resumedTime$)"
+          }
+        },
+        {
+          "id": "before_drag",
+          "name": "Position before dragging",
+          "action": "app.playerState",
+          "params": {},
+          "extract": {
+            "beforeDrag": "positionSeconds"
+          }
+        },
+        {
+          "id": "drag_timeline",
+          "name": "Drag the timeline",
+          "action": "ui.swipe",
+          "params": {
+            "key": "playerProgress",
+            "direction": "right"
+          }
+        },
+        {
+          "id": "dragged",
+          "name": "The position jumped",
+          "action": "app.playerState",
+          "params": {
+            "from": "$vars.beforeDrag"
+          },
+          "expect": [
+            {
+              "path": "distance",
+              "min": 60,
+              "message": "Dragging the timeline did not seek"
+            }
+          ]
+        },
+        {
+          "id": "home",
+          "name": "Back to home",
+          "action": "ui.runFlow",
+          "params": {
+            "flowId": "go_home"
+          },
+          "alwaysRun": true
+        }
+      ]
+    }
+  ]
+}

@@ -165,7 +165,9 @@ public class BookmarkService {
    */
   @Transactional(readOnly = true)
   public List<BookmarkWithTranscript> getBookmarks() {
-    List<Bookmark> bookmarks = bookmarkRepository.findAll();
+    // oldest first so a new bookmark is listed last; findAll alone has no order, and the AI topic
+    // update rewrites rows, which reshuffles them
+    List<Bookmark> bookmarks = bookmarkRepository.findAll(Sort.by("createdAt").and(Sort.by("id")));
     return bookmarks.stream()
         .map(bookmark -> {
           // we get the matching transcript for each bookmark

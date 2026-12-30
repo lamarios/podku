@@ -29,6 +29,11 @@
       <excludeFolder url="file://$MODULE_DIR$/src/main/podkunnect/.dart_tool" />
       <excludeFolder url="file://$MODULE_DIR$/src/main/podkunnect/.pub" />
       <excludeFolder url="file://$MODULE_DIR$/src/main/podkunnect/build" />
+      <excludeFolder url="file://$MODULE_DIR$/.claude" />
+      <excludeFolder url="file://$MODULE_DIR$/.github" />
+      <excludeFolder url="file://$MODULE_DIR$/.idea" />
+      <excludeFolder url="file://$MODULE_DIR$/.junie" />
+      <excludeFolder url="file://$MODULE_DIR$/.vscode" />
     </content>
   </component>
 </module>

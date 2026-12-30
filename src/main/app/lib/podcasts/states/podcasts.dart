@@ -9,6 +9,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:openapi/openapi.dart';
 import 'package:podku/main.dart';
+import 'package:podku/utils/models/app_action.dart';
 import 'package:podku/server/states/server.dart';
 import 'package:podku/utils.dart';
 import 'package:podku/utils/models/with_error.dart';
@@ -18,9 +19,12 @@ part 'podcasts.freezed.dart';
 
 class PodcastsCubit extends Cubit<PodcastState> {
   late final StreamSubscription<InternetConnectionStatus>? connectionSub;
+  StreamSubscription<AppAction>? _actionSub;
 
   PodcastsCubit(super.initialState) {
     getPodcasts();
+    // subscribing or unsubscribing from a podcast screen
+    _actionSub = actionStream.stream.where((event) => event == .refreshPodcasts).listen((_) => getPodcasts());
     // we refresh the podcasts whenever we come back online
     connectionSub = getIt.get<ServerCubit>().stream.map((event) => event.status).listen(onConnectionStatusChange);
   }
@@ -28,6 +32,7 @@ class PodcastsCubit extends Cubit<PodcastState> {
   @override
   Future<void> close() async {
     connectionSub?.cancel();
+    _actionSub?.cancel();
     super.close();
   }
 

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "smoke_home",
+      "name": "Smoke: home screen",
+      "layer": "ui",
+      "domain": "home",
+      "description": "Checks the runner is wired: waits for the logo in the home app bar.",
+      "steps": [
+        {
+          "id": "wait_logo",
+          "name": "Wait for the home logo",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "homeLogo",
+            "visible": true
+          }
+        }
+      ]
+    }
+  ]
+}

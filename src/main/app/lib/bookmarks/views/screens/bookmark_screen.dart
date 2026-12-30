@@ -47,6 +47,8 @@ class BookmarkScreen extends StatelessWidget {
                   Builder(
                     builder: (context) {
                       return M3EIconButton(
+                        key: const ValueKey('bookmarkDelete'),
+                        tooltip: locals.deleteBookmark,
                         icon: Icon(M3EIcons.delete),
                         onPressed: () async {
                           final delete = await M3EDialog.show<bool>(
@@ -115,7 +117,11 @@ class BookmarkScreen extends StatelessWidget {
                                         borderRadius: pu4,
                                       ),
                                     ),
-                                  Text(bookmark.bookmark?.episode?.title ?? '', style: textTheme.titleMedium),
+                                  Text(
+                                    bookmark.bookmark?.episode?.title ?? '',
+                                    key: const ValueKey('bookmarkEpisodeTitle'),
+                                    style: textTheme.titleMedium,
+                                  ),
                                   if ((bookmark.bookmark?.time ?? 0) > 0)
                                     Row(
                                       mainAxisSize: .max,
@@ -125,6 +131,7 @@ class BookmarkScreen extends StatelessWidget {
                                         Icon(M3EIcons.access_time, size: 20, color: colors.primary),
                                         Text(
                                           printDuration(time),
+                                          key: const ValueKey('bookmarkTime'),
                                           style: textTheme.bodyLarge?.copyWith(color: colors.primary),
                                         ),
                                       ],

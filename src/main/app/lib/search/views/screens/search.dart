@@ -44,6 +44,7 @@ class SearchScreen extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: .circular(500),
                     child: TextField(
+                      key: const ValueKey('podcastSearchField'),
                       controller: cubit.searchController,
                       textInputAction: .search,
                       textAlignVertical: .center,
@@ -111,7 +112,10 @@ class SearchScreen extends StatelessWidget {
                                             (r) => Padding(
                                               key: ValueKey(r),
                                               padding: .only(bottom: pu2),
-                                              child: SearchResultView(result: r),
+                                              child: SearchResultView(
+                                                key: const ValueKey('discoverSearchResult'),
+                                                result: r,
+                                              ),
                                             ),
                                           )
                                           .toList(),

@@ -136,7 +136,13 @@ class EpisodeInContinuePlaying extends StatelessWidget {
                                 ),
                               ),
                               Expanded(
-                                child: Text(episode.title ?? '', maxLines: 2, overflow: .ellipsis, textAlign: .start),
+                                child: Text(
+                                  episode.title ?? '',
+                                  key: const ValueKey('continueListeningTitle'),
+                                  maxLines: 2,
+                                  overflow: .ellipsis,
+                                  textAlign: .start,
+                                ),
                               ),
                               EpisodePlayButton(episode: episode, offline: offline),
                             ],

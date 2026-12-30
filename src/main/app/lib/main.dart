@@ -21,6 +21,7 @@ import 'package:podku/server/client/client.dart';
 import 'package:podku/server/states/server.dart';
 import 'package:podku/utils.dart';
 import 'package:podku/utils/colors.dart';
+import 'package:podku/utils/fanny.dart';
 import 'package:uuid/uuid.dart';
 import 'package:podku/utils/views/components/legacy_material_bridge.dart';
 
@@ -95,6 +96,10 @@ void main() async {
     final downloadManager = DownloadManagerCubit(DownloadManagerState());
     getIt.registerSingleton(downloadManager);
   }
+
+  // Fanny in-app flow runner (debug only, opened from the home app bar)
+  if (kDebugMode) setupFanny(_router);
+
   runApp(const MyApp());
 }
 
